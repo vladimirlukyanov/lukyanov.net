@@ -48,7 +48,8 @@ const alternates = await get_post_alternates(post);
 
   $post: (
     padding-inline: var(--padding-inline),
-    padding-block: 3rem 5rem,
+    // Room for the fixed header
+    padding-block: string.unquote('calc(var(--xii-header-offset) + 3rem) 5rem'),
     _subclasses: (
       '.intro, .content': (
         max-width: 44rem,

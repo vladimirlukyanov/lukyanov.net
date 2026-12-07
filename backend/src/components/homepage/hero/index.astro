@@ -43,13 +43,8 @@ const {title, description, category, image, published_date} = post.data;
   // Big image with the headline on a dark gradient at the bottom-left,
   // in white for both themes.
   $hero: (
+    // Starts at the top of the page, under the fixed header
     padding-inline: var(--padding-inline),
-    padding-top: 2rem,
-    _responsive: (
-      md: (
-        padding-top: 3rem,
-      ),
-    ),
     _subclasses: (
       '.story': (
         position: relative,

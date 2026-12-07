@@ -18,12 +18,16 @@ const ui = t(DEFAULT_LOCALE);
 </LayoutIndex>
 
 <style lang="scss">
+  @use "sass:string";
+
   @use "~/styles/app.scss" as app;
 
   $error404: (
     display: grid,
     min-height: 60vh,
     place-items: center,
+    // Room for the fixed header
+    padding-block: string.unquote('calc(var(--xii-header-offset) + 3rem) 3rem'),
     padding-inline: var(--padding-inline),
     text-align: center,
     _subclasses: (

@@ -25,12 +25,16 @@
   $theme: (
     root : (
       scroll-timeline: --page-scroll y,
-      // Anchor jumps stop below the sticky header
-      scroll-padding-top: 6.5rem,
+      // The fixed header overlays <main>. --header-offset is its height
+      // (top gap + 4rem bar): pages without a hero use it as top spacing.
+      --header-offset: 4.75rem,
+      // Anchor jumps stop below the fixed header
+      scroll-padding-top: string.unquote('calc(var(--xii-header-offset) + 1.5rem)'),
       --padding-inline: 1.25rem,
       --font-family-serif: string.unquote("'Iowan Old Style', 'Palatino Linotype', Palatino, Charter, 'Bitstream Charter', 'Sitka Text', Cambria, Georgia, serif"),
       _responsive : (
         md: (
+          --header-offset: 5.25rem,
           --padding-inline: 2rem,
         )
       ),

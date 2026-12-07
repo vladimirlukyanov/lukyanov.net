@@ -1,8 +1,11 @@
 ---
-// The VL mark, inline so it needs no extra request. Shape and colors come from ./mark.svg.
+// The VL mark, inline so it needs no extra request. The shape and the sunset colors come from ./mark.svg.
+// At rest it is neutral gray like favicon.svg (dark gray on light, light gray on dark).
+// When its link is hovered or focused, the sunset colors are "drawn" along the letters, left to right:
+// a thick pen stroke inside a mask goes down and up the V, then down the L and along its base.
 import source from './mark.svg?raw';
 
-// Pass a unique `id` when the mark appears more than once on a page: it names the gradient.
+// Pass a unique `id` when the mark appears more than once on a page: it names the gradients.
 interface Props {
     id?: string;
     class?: string;
@@ -10,7 +13,13 @@ interface Props {
 }
 
 const {id = 'vl-mark', class: className, title} = Astro.props;
-const gradient = `${id}-gradient`;
+const neutral = `${id}-neutral`;
+const sunset = `${id}-sunset`;
+const pen = `${id}-pen`;
+
+// Centerline of the letters (V down, V up, L down, L right), in the mark's coordinates.
+// At 52 units wide it covers every part of the shape; checked against mark.svg.
+const PEN_PATH = 'M14 -14 L53 132 L104 -14 L127 -14 L127 110 L195 110';
 const path = source.match(/<path[^>]*\sd="([^"]+)"/)![1];
 const stops = [...source.matchAll(/<stop offset="([\d.]+)" stop-color="([^"]+)"/g)]
     .map(([, offset, color]) => ({offset, color}));
@@ -19,9 +28,81 @@ const stops = [...source.matchAll(/<stop offset="([\d.]+)" stop-color="([^"]+)"/
 <svg class:list={['mark', className]} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 179.49 127.69"
      role={title ? 'img' : undefined} aria-hidden={title ? undefined : 'true'} aria-label={title}>
     <defs>
-        <linearGradient id={gradient} x1="89.75" y1="127.69" x2="89.75" y2="0" gradientUnits="userSpaceOnUse">
+        <linearGradient id={neutral} x1="89.75" y1="127.69" x2="89.75" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0" class="bottom"/>
+            <stop offset="1" class="top"/>
+        </linearGradient>
+        <linearGradient id={sunset} x1="89.75" y1="127.69" x2="89.75" y2="0" gradientUnits="userSpaceOnUse">
             {stops.map((stop) => <stop offset={stop.offset} stop-color={stop.color}/>)}
         </linearGradient>
+        <mask id={pen} maskUnits="userSpaceOnUse" x="-40" y="-40" width="260" height="210">
+            <path class="pen" d={PEN_PATH} pathLength="1" fill="none" stroke="#fff" stroke-width="52"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+        </mask>
     </defs>
-    <path fill={`url(#${gradient})`} d={path}/>
+    <path class="base" fill={`url(#${neutral})`} d={path}/>
+    <path class="color" fill={`url(#${sunset})`} d={path} mask={`url(#${pen})`}/>
 </svg>
+
+<style lang="scss">
+  @use "sass:string";
+
+  @use "~/styles/app.scss" as app;
+
+  // Same grays as favicon.svg, but following the site theme, not only the OS setting
+  $mark: (
+    _colors: (
+      light: (
+        logo-top: #1c1c1c,
+        logo-bottom: #6e6e6e,
+      ),
+      dark: (
+        logo-top: #f5f5f5,
+        logo-bottom: #8f8f8f,
+      ),
+    ),
+    overflow: visible,
+    transition: string.unquote('transform 0.2s cubic-bezier(0.33, 1, 0.68, 1)'),
+    _subclasses: (
+      '.top': (
+        stop-color: var(--logo-top),
+      ),
+      '.bottom': (
+        stop-color: var(--logo-bottom),
+      ),
+      // The pen: a dash as long as the whole path, pushed off its start until hover
+      '.pen': (
+        stroke-dasharray: 1,
+        stroke-dashoffset: 1,
+        transition: string.unquote('stroke-dashoffset 0.45s cubic-bezier(0.33, 1, 0.68, 1)'),
+      ),
+    ),
+  );
+
+  @include app.generate-component($mark, '.mark', app.$config, app.$theme);
+
+  // Hovering or keyboard-focusing the link around the mark (header, footer), or the mark itself
+  :global(a:hover) .mark,
+  :global(a:focus-visible) .mark,
+  .mark:hover {
+    transform: translateY(-1px) scale(1.04);
+
+    .pen {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  // Reduced motion: the colors still switch, without the sweep and the lift
+  @media (prefers-reduced-motion: reduce) {
+    .mark,
+    .mark .pen {
+      transition: none;
+    }
+
+    :global(a:hover) .mark,
+    :global(a:focus-visible) .mark,
+    .mark:hover {
+      transform: none;
+    }
+  }
+</style>
