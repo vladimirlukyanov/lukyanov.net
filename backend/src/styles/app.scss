@@ -26,7 +26,7 @@
     root : (
       scroll-timeline: --page-scroll y,
       // Anchor jumps stop below the sticky header
-      scroll-padding-top: 5rem,
+      scroll-padding-top: 6.5rem,
       --padding-inline: 1.25rem,
       --font-family-serif: string.unquote("'Iowan Old Style', 'Palatino Linotype', Palatino, Charter, 'Bitstream Charter', 'Sitka Text', Cambria, Georgia, serif"),
       _responsive : (
