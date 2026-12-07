@@ -394,10 +394,25 @@ const languages = LOCALE_CODES.map((code) => ({
         _responsive: (
           md: (
             --grid-template-columns: auto 1fr auto,
-            // Slightly narrower than the page content: inset 1.5rem on each side.
+            // Slightly narrower than the page content: inset 1.5rem on each side,
+            // 2.5rem once the page is scrolled (see &[data-scrolled] below).
             // Phones keep the full width so the buttons fit.
             margin-inline: 1.5rem,
             width: auto,
+          ),
+        ),
+        transition: string.unquote('margin-inline 0.45s cubic-bezier(0.22, 1, 0.36, 1)'),
+        _atrule: (
+          '@media (prefers-reduced-motion: reduce)': (
+            transition: none,
+          ),
+        ),
+      ),
+      // Scrolled: the bar narrows a little and floats more clearly over the content
+      '&[data-scrolled] .bar': (
+        _responsive: (
+          md: (
+            margin-inline: 2.5rem,
           ),
         ),
       ),
@@ -611,6 +626,19 @@ const languages = LOCALE_CODES.map((code) => ({
 
     document.dispatchEvent(new CustomEvent('theme_change', {detail: {theme}}));
   });
+
+  // ── Scrolled state ────────────────────────────────────────────────────
+  // A 1px marker 16px below the top of the page: once it leaves the viewport the page is scrolled.
+  // IntersectionObserver instead of a scroll listener: no work on every scroll frame.
+  const header = document.querySelector<HTMLElement>('.header');
+
+  if (header && 'IntersectionObserver' in window) {
+    const marker = Object.assign(document.createElement('div'), {ariaHidden: 'true'});
+    marker.style.cssText = 'position:absolute;top:16px;left:0;width:1px;height:1px;pointer-events:none';
+    document.body.prepend(marker);
+    new IntersectionObserver(([entry]) => header.toggleAttribute('data-scrolled', !entry.isIntersecting))
+      .observe(marker);
+  }
 
   // ── Mega menu ─────────────────────────────────────────────────────────
   // Click/tap/keyboard toggles it; with a mouse it also opens on hover.

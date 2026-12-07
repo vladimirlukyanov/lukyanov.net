@@ -1,4 +1,10 @@
 ---
+// Latest stories as editorial rows that alternate their layout:
+//   3/1  - a wide story on the left, a narrow one on the right
+//   full - one story across the whole width
+//   1/3  - a narrow story on the left, a wide one on the right
+// The rows repeat in that order. A single story left over at the end gets a full row.
+// Phones: every story is one column; tablets: 2/1 and 1/2 instead of 3/1 and 1/3.
 import {Picture} from 'astro:assets';
 import {format_date, post_url, t, type Locale, type Post} from '~/i18n';
 
@@ -9,6 +15,37 @@ interface Props {
 }
 
 const {posts, locale, title = t(locale).latest_stories} = Astro.props;
+
+type Size = 'full' | 'wide' | 'small';
+type Row = {layout: 'full' | 'wide-left' | 'wide-right'; stories: {post: Post; size: Size}[]};
+
+const PATTERN = ['wide-left', 'full', 'wide-right'] as const;
+
+const rows: Row[] = [];
+for (let i = 0, step = 0; i < posts.length; step++) {
+    const layout = posts.length - i === 1 ? 'full' : PATTERN[step % PATTERN.length];
+    if (layout === 'full') {
+        rows.push({layout, stories: [{post: posts[i], size: 'full'}]});
+        i += 1;
+    } else {
+        const [first, second] = posts.slice(i, i + 2);
+        rows.push({
+            layout,
+            // Visual order = reading order: in 1/3 the narrow story comes first
+            stories: layout === 'wide-left'
+                ? [{post: first, size: 'wide'}, {post: second, size: 'small'}]
+                : [{post: first, size: 'small'}, {post: second, size: 'wide'}],
+        });
+        i += 2;
+    }
+}
+
+// Image widths and `sizes` per story size (container is at most 1280px)
+const IMAGES: Record<Size, {widths: number[]; sizes: string}> = {
+    full: {widths: [640, 960, 1280, 1920], sizes: '(min-width: 1280px) 1216px, calc(100vw - 4rem)'},
+    wide: {widths: [480, 800, 1200], sizes: '(min-width: 1280px) 900px, (min-width: 768px) 66vw, 100vw'},
+    small: {widths: [320, 480, 640], sizes: '(min-width: 1280px) 300px, (min-width: 768px) 33vw, 100vw'},
+};
 ---
 
 {posts.length > 0 && (
@@ -17,25 +54,34 @@ const {posts, locale, title = t(locale).latest_stories} = Astro.props;
             <header class="heading">
                 <h2 class="title serif" id="stories-title">{title}</h2>
             </header>
-            <div class="grid">
-                {posts.map((post) => (
-                    <article class="story">
-                        <a href={post_url(post)} class="link">
-                            {post.data.image && (
-                                <div class="media">
-                                    <Picture src={post.data.image.url} alt={post.data.image.alt}
-                                             formats={['avif', 'webp']} widths={[480, 800]}
-                                             sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw"/>
-                                </div>
-                            )}
-                            <span class="label">{post.data.category}</span>
-                            <h3 class="headline serif">{post.data.title}</h3>
-                            <p class="teaser">{post.data.description}</p>
-                            <time class="date" datetime={post.data.published_date.toISOString()}>
-                                {format_date(post.data.published_date, locale)}
-                            </time>
-                        </a>
-                    </article>
+            <div class="rows">
+                {rows.map((row) => (
+                    <div class:list={['row', row.layout]}>
+                        {row.stories.map(({post, size}) => (
+                            <article class:list={['story', size]}>
+                                <a href={post_url(post)} class="link">
+                                    {post.data.image && (
+                                        <div class="media">
+                                            <Picture src={post.data.image.url} alt={post.data.image.alt}
+                                                     formats={['avif', 'webp']} {...IMAGES[size]}/>
+                                        </div>
+                                    )}
+                                    <div class="body">
+                                        <div class="lead">
+                                            <span class="label">{post.data.category}</span>
+                                            <h3 class="headline serif">{post.data.title}</h3>
+                                        </div>
+                                        <div class="aside">
+                                            <p class="teaser">{post.data.description}</p>
+                                            <time class="date" datetime={post.data.published_date.toISOString()}>
+                                                {format_date(post.data.published_date, locale)}
+                                            </time>
+                                        </div>
+                                    </div>
+                                </a>
+                            </article>
+                        ))}
+                    </div>
                 ))}
             </div>
         </div>
@@ -71,20 +117,62 @@ const {posts, locale, title = t(locale).latest_stories} = Astro.props;
         font-weight: 700,
         letter-spacing: -0.01em,
       ),
-      '.grid': (
+
+      // ── Rows ──────────────────────────────────────────────────────────
+      // A thin rule between rows; inside a row the columns are set by its layout
+      '.rows': (
         display: grid,
-        gap: 3rem 2rem,
-        grid-template-columns: 1fr,
+        gap: 3rem,
         _responsive: (
           md: (
-            grid-template-columns: repeat(2, 1fr),
-          ),
-          lg: (
-            grid-template-columns: repeat(3, 1fr),
-            gap: 3.5rem 2.5rem,
+            gap: 3.5rem,
           ),
         ),
       ),
+      '.row': (
+        display: grid,
+        gap: 3rem 2rem,
+        grid-template-columns: minmax(0, 1fr),
+        align-items: start,
+        _responsive: (
+          lg: (
+            gap: 3rem 2.5rem,
+          ),
+        ),
+        _subclasses: (
+          '& + .row': (
+            padding-top: 3rem,
+            border-top: string.unquote('1px solid var(--xii-rule)'),
+            _responsive: (
+              md: (
+                padding-top: 3.5rem,
+              ),
+            ),
+          ),
+          '&.wide-left': (
+            _responsive: (
+              md: (
+                grid-template-columns: minmax(0, 2fr) minmax(0, 1fr),
+              ),
+              lg: (
+                grid-template-columns: minmax(0, 3fr) minmax(0, 1fr),
+              ),
+            ),
+          ),
+          '&.wide-right': (
+            _responsive: (
+              md: (
+                grid-template-columns: minmax(0, 1fr) minmax(0, 2fr),
+              ),
+              lg: (
+                grid-template-columns: minmax(0, 1fr) minmax(0, 3fr),
+              ),
+            ),
+          ),
+        ),
+      ),
+
+      // ── Story (shared) ────────────────────────────────────────────────
       '.story': (
         _subclasses: (
           '.link': (
@@ -96,7 +184,7 @@ const {posts, locale, title = t(locale).latest_stories} = Astro.props;
               '&:hover': (
                 _subclasses: (
                   ':global(img)': (
-                    transform: scale(1.04),
+                    transform: scale(1.03),
                   ),
                   '.headline': (
                     text-decoration: underline,
@@ -115,10 +203,16 @@ const {posts, locale, title = t(locale).latest_stories} = Astro.props;
             background: var(--paper-alt),
             _subclasses: (
               ':global(img)': (
+                display: block,
                 width: 100%,
                 height: 100%,
                 object-fit: cover,
                 transition: transform 0.5s ease,
+                _atrule: (
+                  '@media (prefers-reduced-motion: reduce)': (
+                    transition: none,
+                  ),
+                ),
               ),
             ),
           ),
@@ -135,9 +229,115 @@ const {posts, locale, title = t(locale).latest_stories} = Astro.props;
             line-height: 1.6,
           ),
           '.date': (
-            margin-top: auto,
+            display: block,
             font-size: 0.8125rem,
             color: var(--ink-muted),
+          ),
+
+          // Full row: a wide image, then the title on the left and the teaser on the right
+          '&.full': (
+            _subclasses: (
+              '.media': (
+                _responsive: (
+                  md: (
+                    aspect-ratio: string.unquote('2 / 1'),
+                    margin-bottom: 1.75rem,
+                  ),
+                  xl: (
+                    aspect-ratio: string.unquote('21 / 9'),
+                  ),
+                ),
+              ),
+              '.body': (
+                _responsive: (
+                  md: (
+                    display: grid,
+                    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr),
+                    gap: 2.5rem,
+                    align-items: start,
+                  ),
+                ),
+              ),
+              '.headline': (
+                _responsive: (
+                  md: (
+                    margin-bottom: 0,
+                    font-size: clamp(2rem, 1.2rem + 2vw, 3rem),
+                    line-height: 1.1,
+                  ),
+                ),
+              ),
+              '.aside': (
+                _responsive: (
+                  md: (
+                    padding-top: 1.75rem,
+                  ),
+                ),
+              ),
+              '.teaser': (
+                _responsive: (
+                  md: (
+                    font-size: 1.0625rem,
+                  ),
+                ),
+              ),
+            ),
+          ),
+
+          // Wide story in a 3/1 or 1/3 row: bigger image and headline
+          '&.wide': (
+            _subclasses: (
+              '.media': (
+                _responsive: (
+                  md: (
+                    aspect-ratio: string.unquote('16 / 10'),
+                  ),
+                ),
+              ),
+              '.headline': (
+                _responsive: (
+                  md: (
+                    font-size: clamp(1.75rem, 1.2rem + 1.2vw, 2.375rem),
+                    line-height: 1.15,
+                  ),
+                ),
+              ),
+              '.teaser': (
+                max-width: 40rem,
+                _responsive: (
+                  md: (
+                    font-size: 1.0625rem,
+                  ),
+                ),
+              ),
+            ),
+          ),
+
+          // Narrow story in a 3/1 or 1/3 row: portrait image, compact text
+          '&.small': (
+            _subclasses: (
+              '.media': (
+                _responsive: (
+                  md: (
+                    aspect-ratio: string.unquote('4 / 5'),
+                  ),
+                ),
+              ),
+              '.headline': (
+                _responsive: (
+                  md: (
+                    font-size: 1.3125rem,
+                  ),
+                ),
+              ),
+              '.teaser': (
+                _responsive: (
+                  md: (
+                    font-size: 0.9375rem,
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
       ),
