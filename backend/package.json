@@ -1,5 +1,5 @@
 {
-  "name": "nulllab.net",
+  "name": "lukyanov.net",
   "type": "module",
   "version": "0.0.1",
   "scripts": {
@@ -13,13 +13,11 @@
   "dependencies": {
     "astro": "^7.4.14",
     "@astrojs/mdx": "^8.1.6",
-    "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.7",
     "@astrojs/compiler-rs" : "^0.5.3",
     "@astrojs/markdown-remark": "^7.3.10",
     "sharp": "^0.35.6",
     "@nulllogic/astro-kompressor" : "^0.0.1",
-    "lite-youtube-embed": "^0.4.0",
     "typescript" : "^7.0.2"
   },
   "devDependencies": {

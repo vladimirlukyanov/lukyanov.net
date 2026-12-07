@@ -1,0 +1,126 @@
+// Languages of the site.
+//
+// - English is the default and lives at the root: /, /some-post/
+// - Every other language has its own prefix: /de/, /de/some-post/
+// - A post is translated by adding a file next to it: blog/<slug>/en.mdx, de.mdx, ru.mdx
+//
+// To add a language: add it to LOCALES (./locales.ts) and to UI below.
+import {getCollection, type CollectionEntry} from 'astro:content';
+import {LOCALES, DEFAULT_LOCALE, LOCALE_CODES, type Locale} from './locales';
+
+export {LOCALES, DEFAULT_LOCALE, LOCALE_CODES, type Locale};
+
+const UI = {
+    en: {
+        site_title: 'Vladimir Lukyanov',
+        site_title_suffix: 'Notes on software, infrastructure and ideas',
+        site_description: 'Personal website of Vladimir Lukyanov: notes on software, infrastructure, open source and the books and ideas behind them.',
+        site_keywords: 'Vladimir Lukyanov, software engineer, blog, software development, infrastructure, open source, SCSSLEON',
+        tagline: 'Notes',
+        home: 'home',
+        nav_main: 'Main',
+        nav_stories: 'Stories',
+        nav_about: 'About',
+        language: 'Language',
+        theme_toggle: 'Switch between light and dark theme',
+        featured: 'Featured',
+        featured_story: 'Featured story',
+        read_story: 'Read the story',
+        latest_stories: 'Latest stories',
+        updated: 'Updated',
+        about_label: 'About me',
+        about_title: 'Hi, I’m Vladimir.',
+        about_lead: 'I’m a software engineer with more than a decade of experience building systems that are fast, scalable and easy to maintain, from full-stack applications to cloud infrastructure.',
+        about_text: 'I maintain open-source projects such as SCSSLEON, mentor developers, and write about what I learn along the way. When I’m offline, I’m probably trying a new programming language, hiking, or reading an obscure sci-fi novel.',
+        portrait_alt: 'Vladimir Lukyanov',
+    },
+    de: {
+        site_title: 'Vladimir Lukyanov',
+        site_title_suffix: 'Notizen über Software, Infrastruktur und Ideen',
+        site_description: 'Persönliche Website von Vladimir Lukyanov: Notizen über Software, Infrastruktur, Open Source und die Bücher und Ideen dahinter.',
+        site_keywords: 'Vladimir Lukyanov, Softwareentwickler, Blog, Softwareentwicklung, Infrastruktur, Open Source, SCSSLEON',
+        tagline: 'Notizen',
+        home: 'Startseite',
+        nav_main: 'Hauptmenü',
+        nav_stories: 'Beiträge',
+        nav_about: 'Über mich',
+        language: 'Sprache',
+        theme_toggle: 'Zwischen hellem und dunklem Design wechseln',
+        featured: 'Empfohlen',
+        featured_story: 'Empfohlener Beitrag',
+        read_story: 'Weiterlesen',
+        latest_stories: 'Neueste Beiträge',
+        updated: 'Aktualisiert',
+        about_label: 'Über mich',
+        about_title: 'Hallo, ich bin Vladimir.',
+        about_lead: 'Ich bin Softwareentwickler mit mehr als zehn Jahren Erfahrung und baue Systeme, die schnell, skalierbar und gut wartbar sind – von Full-Stack-Anwendungen bis zur Cloud-Infrastruktur.',
+        about_text: 'Ich pflege Open-Source-Projekte wie SCSSLEON, begleite andere Entwickler als Mentor und schreibe über das, was ich dabei lerne. Offline probiere ich meist eine neue Programmiersprache aus, gehe wandern oder lese einen obskuren Science-Fiction-Roman.',
+        portrait_alt: 'Vladimir Lukyanov',
+    },
+    ru: {
+        site_title: 'Владимир Лукьянов',
+        site_title_suffix: 'Заметки о программировании, инфраструктуре и идеях',
+        site_description: 'Личный сайт Владимира Лукьянова: заметки о программировании, инфраструктуре, open source, а также о книгах и идеях, которые за этим стоят.',
+        site_keywords: 'Владимир Лукьянов, программист, блог, разработка программного обеспечения, инфраструктура, open source, SCSSLEON',
+        tagline: 'Заметки',
+        home: 'главная',
+        nav_main: 'Главное меню',
+        nav_stories: 'Статьи',
+        nav_about: 'Обо мне',
+        language: 'Язык',
+        theme_toggle: 'Переключить светлую и тёмную тему',
+        featured: 'Главное',
+        featured_story: 'Главная статья',
+        read_story: 'Читать',
+        latest_stories: 'Новые статьи',
+        updated: 'Обновлено',
+        about_label: 'Обо мне',
+        about_title: 'Привет, я Владимир.',
+        about_lead: 'Я инженер-программист с более чем десятилетним опытом: создаю быстрые, масштабируемые и удобные в поддержке системы — от full-stack-приложений до облачной инфраструктуры.',
+        about_text: 'Я поддерживаю open-source-проекты, например SCSSLEON, помогаю разработчикам как ментор и пишу о том, чему учусь по ходу. Вне работы я, скорее всего, пробую новый язык программирования, хожу в походы или читаю малоизвестный научно-фантастический роман.',
+        portrait_alt: 'Владимир Лукьянов',
+    },
+} satisfies Record<Locale, Record<string, string>>;
+
+export type UIStrings = typeof UI[typeof DEFAULT_LOCALE];
+
+/** UI strings for a locale. */
+export const t = (locale: Locale): UIStrings => UI[locale];
+
+export const is_locale = (value: unknown): value is Locale =>
+    typeof value === 'string' && value in LOCALES;
+
+/** Page URL in a locale, always with a trailing slash: ('de', 'post') → /de/post/ */
+export const locale_url = (locale: Locale, path = ''): string => {
+    const parts = [locale === DEFAULT_LOCALE ? '' : locale, path.replace(/^\/+|\/+$/g, '')].filter(Boolean);
+    return parts.length ? `/${parts.join('/')}/` : '/';
+};
+
+export const format_date = (date: Date, locale: Locale): string =>
+    date.toLocaleDateString(LOCALES[locale].date, {year: 'numeric', month: 'long', day: 'numeric'});
+
+// ── Posts ───────────────────────────────────────────────────────────────
+
+export type Post = CollectionEntry<'blog'>;
+
+/** blog/<slug>/<locale>.mdx has the id "<slug>/<locale>" */
+export const post_slug = (post: Post): string => post.id.split('/')[0];
+export const post_locale = (post: Post): Locale => post.id.split('/')[1] as Locale;
+export const post_url = (post: Post): string => locale_url(post_locale(post), post_slug(post));
+
+/** All posts in a locale, newest first. */
+export async function get_posts(locale: Locale): Promise<Post[]> {
+    return (await getCollection('blog', (post) => post_locale(post) === locale))
+        .sort((a, b) => b.data.published_date.valueOf() - a.data.published_date.valueOf());
+}
+
+/** Locale → URL of the same post in every language it is translated into. */
+export async function get_post_alternates(post: Post): Promise<Partial<Record<Locale, string>>> {
+    const slug = post_slug(post);
+    const translations = await getCollection('blog', (entry) => post_slug(entry) === slug);
+    return Object.fromEntries(translations.map((entry) => [post_locale(entry), post_url(entry)]));
+}
+
+/** Locale → URL of the homepage in every language. */
+export const home_alternates = (): Record<Locale, string> =>
+    Object.fromEntries(LOCALE_CODES.map((locale) => [locale, locale_url(locale)])) as Record<Locale, string>;

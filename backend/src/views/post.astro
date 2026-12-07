@@ -1,0 +1,112 @@
+---
+// One post in one language. Routes: pages/[slug].astro (English), pages/[locale]/[slug].astro
+import {render} from 'astro:content';
+import {Picture} from 'astro:assets';
+
+import LayoutIndex from '~/layouts/index.astro';
+import {format_date, get_post_alternates, post_locale, t, type Post} from '~/i18n';
+
+interface Props {
+    post: Post;
+}
+
+const {post} = Astro.props;
+const locale = post_locale(post);
+const ui = t(locale);
+const {title, description, category, image, published_date, updated_date} = post.data;
+const {Content} = await render(post);
+const alternates = await get_post_alternates(post);
+---
+
+<LayoutIndex locale={locale} alternates={alternates} title={`${title} | ${ui.site_title}`} description={description} image={image?.url}>
+    <article class="post" itemscope itemtype="http://schema.org/BlogPosting">
+        <header class="intro">
+            <span class="label">{category}</span>
+            <h1 class="title serif" itemprop="headline">{title}</h1>
+            <p class="lead serif">{description}</p>
+            <p class="meta">
+                <time datetime={published_date.toISOString()} itemprop="datePublished">{format_date(published_date, locale)}</time>
+                {updated_date && <> · {ui.updated} <time datetime={updated_date.toISOString()} itemprop="dateModified">{format_date(updated_date, locale)}</time></>}
+            </p>
+        </header>
+        {image && (
+            <div class="media">
+                <Picture src={image.url} alt={image.alt} formats={['avif', 'webp']} widths={[640, 960, 1280, 1600]}
+                         sizes="(min-width: 1280px) 1280px, 100vw" loading="eager" itemprop="image"/>
+            </div>
+        )}
+        <div class="content serif" itemprop="articleBody">
+            <Content/>
+        </div>
+    </article>
+</LayoutIndex>
+
+<style lang="scss">
+  @use "sass:string";
+
+  @use "~/styles/app.scss" as app;
+
+  $post: (
+    padding-inline: var(--padding-inline),
+    padding-block: 3rem 5rem,
+    _subclasses: (
+      '.intro, .content': (
+        max-width: 44rem,
+        margin-inline: auto,
+      ),
+      '.intro': (
+        text-align: center,
+      ),
+      '.title': (
+        margin: 0.75rem 0 1.25rem 0,
+        font-size: clamp(2.25rem, 1.6rem + 2.6vw, 3.75rem),
+        font-weight: 700,
+        line-height: 1.08,
+        letter-spacing: -0.015em,
+        text-wrap: balance,
+      ),
+      '.lead': (
+        margin: 0 0 1.25rem 0,
+        font-size: clamp(1.1875rem, 1.1rem + 0.35vw, 1.375rem),
+        line-height: 1.55,
+        color: var(--ink-muted),
+      ),
+      '.meta': (
+        margin: 0,
+        font-size: 0.875rem,
+        color: var(--ink-muted),
+      ),
+      '.media': (
+        max-width: 80rem,
+        margin: 2.5rem auto,
+        overflow: hidden,
+        border-radius: 0.25rem,
+        aspect-ratio: string.unquote('16 / 9'),
+        _subclasses: (
+          ':global(img)': (
+            width: 100%,
+            height: 100%,
+            object-fit: cover,
+          ),
+        ),
+      ),
+      '.content': (
+        font-size: 1.1875rem,
+        _subclasses: (
+          ':global(blockquote)': (
+            margin: 2rem 0,
+            padding-left: 1.25rem,
+            border-left: string.unquote('3px solid var(--xii-accent)'),
+            font-size: 1.375rem,
+            font-style: italic,
+          ),
+          ':global(a)': (
+            color: var(--accent),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  @include app.generate-component($post, '.post', app.$config, app.$theme);
+</style>

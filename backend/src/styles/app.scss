@@ -16,31 +16,67 @@
   )
 );
 
+// Editorial look: serif headlines, quiet sans-serif UI, lots of white space.
+// Color tokens live on :root and switch with html[data-theme="light|dark"].
+// Use them as var(--paper), var(--ink)... (SCSSLEON adds the "xii" prefix);
+// inside compound values (borders, gradients) write var(--xii-rule) in full.
 @use '~/styles/scss/themes/default.scss' as theme with (
   $config : config.$config,
   $theme: (
     root : (
       scroll-timeline: --page-scroll y,
-      --padding-inline: 1rem 1rem,
+      // Anchor jumps stop below the sticky header
+      scroll-padding-top: 5rem,
+      --padding-inline: 1.25rem,
+      --font-family-serif: string.unquote("'Iowan Old Style', 'Palatino Linotype', Palatino, Charter, 'Bitstream Charter', 'Sitka Text', Cambria, Georgia, serif"),
       _responsive : (
-        xxl: (
-          --padding-inline: 0,
+        md: (
+          --padding-inline: 2rem,
         )
-      )
+      ),
+      _colors: (
+        light: (
+          paper: oklch(1 0 0),
+          paper-alt: oklch(0.97 0.008 85),
+          ink: oklch(0.2 0.005 260),
+          ink-muted: oklch(0.47 0.008 260),
+          rule: oklch(0.9 0.008 85),
+          accent: oklch(0.48 0.09 195),
+        ),
+        dark: (
+          paper: oklch(0.17 0.006 230),
+          paper-alt: oklch(0.21 0.008 230),
+          ink: oklch(0.94 0.006 85),
+          ink-muted: oklch(0.72 0.008 85),
+          rule: oklch(0.3 0.01 230),
+          accent: oklch(0.78 0.1 190),
+        ),
+      ),
     ),
     html : (
       body : (
+        line-height: 1.5,
         _colors: (
           light : (
-            background : rgb(244, 244, 244),
-            color: rgb(28, 29, 31),
+            background : var(--paper),
+            color: var(--ink),
           ),
           dark : (
-            background : rgb(5, 17, 4),
-            color: '#ccc'
+            background : var(--paper),
+            color: var(--ink),
           )
         )
-      )
+      ),
+      a : (
+        _colors: (
+          light : (
+            color: inherit,
+          ),
+          dark : (
+            color: inherit,
+          )
+        ),
+      ),
     )
   )
 );

@@ -1,0 +1,18 @@
+---
+import PostView from '~/views/post.astro';
+import {get_posts, post_slug, LOCALE_CODES, DEFAULT_LOCALE} from '~/i18n';
+
+// Translated posts: /de/<slug>/, /ru/<slug>/
+export async function getStaticPaths() {
+    const locales = LOCALE_CODES.filter((locale) => locale !== DEFAULT_LOCALE);
+    const paths = await Promise.all(locales.map(async (locale) =>
+        (await get_posts(locale)).map((post) => ({
+            params: {locale, slug: post_slug(post)},
+            props: {post},
+        }))
+    ));
+    return paths.flat();
+}
+---
+
+<PostView post={Astro.props.post}/>

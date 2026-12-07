@@ -1,2 +1,191 @@
 ---
+import social_image from '../../../public/placeholder-social.jpg';
+import {LOCALES, DEFAULT_LOCALE, type Locale} from '~/i18n';
+
+const { title, description, keywords, image = social_image, canonical, locale = DEFAULT_LOCALE, alternates = {} } = Astro.props
+
+// hreflang: every translation of this page, plus x-default (the English page, if there is one)
+const alternate_links = Object.entries(alternates as Partial<Record<Locale, string>>)
+  .map(([hreflang, path]) => ({hreflang, href: new URL(path, Astro.site ?? Astro.url).href}))
+if (alternates[DEFAULT_LOCALE]) {
+  alternate_links.push({hreflang: 'x-default', href: new URL(alternates[DEFAULT_LOCALE], Astro.site ?? Astro.url).href})
+}
+const og_locale_alternates = (Object.keys(alternates) as Locale[])
+  .filter((code) => code !== locale)
+  .map((code) => LOCALES[code].og)
+
+// Canonical URL
+// - Always absolute and built from `site` (astro.config.mjs), so it never points
+//   at localhost, a preview domain or a URL with query params (?utm_source=…).
+// - Pages are built as folders (`/post/index.html`) and linked with a trailing
+//   slash, so the canonical uses the trailing slash too (except files like `/rss.xml`).
+// - A page can override it with `canonical="/some/path/"`, or skip it with `canonical={false}`.
+const build_canonical = (path: string) => {
+  const url = new URL(path, Astro.site ?? Astro.url)
+  url.search = ''
+  url.hash = ''
+  if (!url.pathname.endsWith('/') && !/\.[a-z0-9]+$/i.test(url.pathname)) {
+    url.pathname += '/'
+  }
+  return url.href
+}
+
+const canonical_url = canonical === false ? null : build_canonical(canonical ?? Astro.url.pathname)
 ---
+
+<!-- |–––––––––––––––––––– Vladimir Lukyanov | lukyanov.net ––––––––––––––––––––| -->
+<!-- Global Metadata -->
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+
+{/* Theme: saved choice, else the OS setting. Runs before first paint, so there is no flash. */}
+<script is:inline>
+  (() => {
+    let theme = null;
+    try { theme = localStorage.getItem('theme'); } catch (e) {}
+    if (theme !== 'light' && theme !== 'dark') {
+      theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    document.documentElement.setAttribute('data-theme', theme);
+  })();
+</script>
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#121619" media="(prefers-color-scheme: dark)" />
+<title>{title}</title>
+{canonical_url && <link rel="canonical" href={canonical_url}/>}
+{alternate_links.map((link) => <link rel="alternate" hreflang={link.hreflang} href={link.href}/>)}
+
+<slot/>
+
+{/* Favicons (VL mark, neutral gray).
+    - Opaque PNG/ICO first: a light mark on a dark tile, sized in multiples of 48px and padded
+      for the circle Google crops search-result favicons to. Crawlers ignore `media` and
+      SVG color schemes, so these are what Google can rely on.
+    - SVG last: transparent, dark gray on light tab bars, light gray on dark ones
+      (prefers-color-scheme inside the file). Browsers that support SVG icons pick it. */}
+<link rel="icon" href="/favicon.ico" sizes="48x48" />
+<link rel="icon" href="/favicon-96x96.png" type="image/png" sizes="96x96" />
+<link rel="icon" href="/favicon-192x192.png" type="image/png" sizes="192x192" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+
+<link rel="manifest" href="/site.webmanifest" />
+
+<meta name="generator" content={Astro.generator}/>
+<meta name="apple-mobile-web-app-title" content="Lukyanov" />
+
+<!-- Sitemap -->
+<link rel="sitemap" href="/sitemap-index.xml"/>
+
+<!-- Primary Meta Tags -->
+<meta name="title" content={title}/>
+<meta name="description" content={description}/>
+<meta name="keywords" content={keywords ?? description}/>
+
+<!-- Open Graph / Facebook -->
+<meta property="og:type" content="website"/>
+<meta property="og:locale" content={LOCALES[locale as Locale].og}/>
+{og_locale_alternates.map((code) => <meta property="og:locale:alternate" content={code}/>)}
+<meta property="og:url" content={canonical_url ?? Astro.url}/>
+<meta property="og:title" content={title}/>
+<meta property="og:description" content={description}/>
+<meta property="og:image" content={new URL(image.src, Astro.url)} />
+
+<!-- Twitter -->
+<meta property="twitter:card" content="summary_large_image"/>
+<meta property="twitter:url" content={canonical_url ?? Astro.url}/>
+<meta property="twitter:title" content={title}/>
+<meta property="twitter:description" content={description}/>
+<meta property="twitter:image" content={new URL(image.src, Astro.url)}/>
+
+<!-- Styles -->
+<style lang="scss" is:global>
+  @use "sass:list";
+  @use "sass:meta";
+
+  // ↓ Config
+  @use "~/styles/app.scss" as app;
+
+  // Getting updated variables
+  $config: app.$config;
+  $theme: app.$theme;
+
+  // ↓ Root
+  @use "~/styles/scss/root" with (
+    $config: $config,
+    $theme: $theme
+  );
+
+  // Great reset
+  @use "~/styles/scss/reset" with (
+    $config: $config,
+    $theme: $theme
+  );
+
+  // Base
+  // Special utility, that will dynamically generate CSS
+  // properties for HTML tags, specified in theme
+  @use "~/styles/scss/base" with (
+    $config: $config,
+    $theme: $theme
+  );
+
+  // ↓ Container
+  @use "~/styles/scss/components/container" with (
+    $config: $config,
+    $theme: $theme
+  );
+
+  // ↓ Navigation bar
+  @use "~/styles/scss/components/navbar" with (
+    $config: $config,
+    $theme: $theme
+  );
+
+  // ↓ Nav
+  @use "~/styles/scss/components/nav" with (
+    $config: $config,
+    $theme: $theme
+  );
+
+  // ↓ Amazing content
+  // Special class `.content` to allow formatting of the default html tags
+  @use "~/styles/scss/content" with (
+    $config: $config,
+    $theme: $theme
+  );
+
+  // Shared typography
+  .label {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--xii-accent);
+  }
+
+  .serif {
+    font-family: var(--xii-font-family-serif);
+  }
+
+  // Cyrillic: serif faces that have it, so a word never mixes two fonts
+  html:lang(ru) {
+    --xii-font-family-serif: 'PT Serif', 'Charter', Georgia, 'Times New Roman', serif;
+  }
+
+  // German compounds are long: let headlines hyphenate instead of overflowing
+  html:lang(de) :is(h1, h2, h3) {
+    hyphens: auto;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--xii-accent);
+    outline-offset: 3px;
+  }
+
+  .preload * {
+    transition: none !important;
+  }
+</style>

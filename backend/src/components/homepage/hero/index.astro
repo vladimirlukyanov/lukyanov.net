@@ -1,0 +1,166 @@
+---
+import {Picture} from 'astro:assets';
+import {format_date, post_url, t, type Locale, type Post} from '~/i18n';
+
+interface Props {
+    post: Post;
+    locale: Locale;
+}
+
+const {post, locale} = Astro.props;
+const ui = t(locale);
+const {title, description, category, image, published_date} = post.data;
+---
+
+<section class="hero" aria-label={ui.featured_story}>
+    <div class="container xl">
+        <a href={post_url(post)} class="story">
+            {image && (
+                <div class="media">
+                    <Picture src={image.url} alt={image.alt} formats={['avif', 'webp']}
+                             widths={[640, 960, 1280, 1600]} sizes="(min-width: 1280px) 1280px, 100vw"
+                             loading="eager" fetchpriority="high"/>
+                </div>
+            )}
+            <div class="body">
+                <span class="label">{ui.featured} · {category}</span>
+                <h1 class="title serif">{title}</h1>
+                <p class="teaser">{description}</p>
+                <span class="meta">
+                    <time datetime={published_date.toISOString()}>{format_date(published_date, locale)}</time>
+                    <span class="more">{ui.read_story} <span aria-hidden="true">→</span></span>
+                </span>
+            </div>
+        </a>
+    </div>
+</section>
+
+<style lang="scss">
+  @use "sass:string";
+
+  @use "~/styles/app.scss" as app;
+
+  // Big image with the headline on a dark gradient at the bottom-left,
+  // in white for both themes.
+  $hero: (
+    padding-inline: var(--padding-inline),
+    padding-top: 2rem,
+    _responsive: (
+      md: (
+        padding-top: 3rem,
+      ),
+    ),
+    _subclasses: (
+      '.story': (
+        position: relative,
+        display: grid,
+        overflow: hidden,
+        border-radius: 0.25rem,
+        color: oklch(1 0 0),
+        background: oklch(0.2 0.02 230),
+        aspect-ratio: string.unquote('4 / 5'),
+        text-decoration: none,
+        _responsive: (
+          sm: (
+            aspect-ratio: string.unquote('4 / 3'),
+          ),
+          md: (
+            aspect-ratio: string.unquote('16 / 9'),
+          ),
+          xl: (
+            aspect-ratio: string.unquote('2 / 1'),
+          ),
+        ),
+        _subclasses: (
+          '&:hover': (
+            _subclasses: (
+              ':global(img)': (
+                transform: scale(1.03),
+              ),
+              '.title': (
+                text-decoration: underline,
+                text-decoration-thickness: 2px,
+                text-underline-offset: 0.15em,
+              ),
+              '.more': (
+                gap: 0.6rem,
+              ),
+            ),
+          ),
+        ),
+      ),
+      '.media': (
+        position: absolute,
+        inset: 0,
+        _subclasses: (
+          ':global(img)': (
+            width: 100%,
+            height: 100%,
+            object-fit: cover,
+            transition: transform 0.6s ease,
+          ),
+          '&::after': (
+            content: "",
+            position: absolute,
+            inset: 0,
+            background: string.unquote('linear-gradient(to top, oklch(0 0 0 / 0.78) 0%, oklch(0 0 0 / 0.35) 45%, oklch(0 0 0 / 0) 75%)'),
+          ),
+        ),
+      ),
+      '.body': (
+        position: relative,
+        align-self: end,
+        max-width: 46rem,
+        padding: 1.5rem,
+        _responsive: (
+          md: (
+            padding: 3rem,
+          ),
+        ),
+      ),
+      '.label': (
+        color: oklch(0.88 0.08 85),
+      ),
+      '.title': (
+        margin: 0.75rem 0 1rem 0,
+        font-size: clamp(2rem, 1.4rem + 3vw, 3.75rem),
+        font-weight: 700,
+        line-height: 1.08,
+        letter-spacing: -0.015em,
+        text-wrap: balance,
+      ),
+      '.teaser': (
+        margin: 0 0 1.5rem 0,
+        font-size: clamp(1rem, 0.95rem + 0.3vw, 1.1875rem),
+        line-height: 1.55,
+        opacity: 0.9,
+        display: none,
+        _responsive: (
+          sm: (
+            display: block,
+          ),
+        ),
+      ),
+      '.meta': (
+        display: flex,
+        flex-wrap: wrap,
+        align-items: center,
+        gap: 0.5rem 1.5rem,
+        font-size: 0.875rem,
+        _subclasses: (
+          'time': (
+            opacity: 0.8,
+          ),
+          '.more': (
+            display: inline-flex,
+            gap: 0.35rem,
+            font-weight: 600,
+            transition: gap 0.2s ease,
+          ),
+        ),
+      ),
+    ),
+  );
+
+  @include app.generate-component($hero, '.hero', app.$config, app.$theme);
+</style>

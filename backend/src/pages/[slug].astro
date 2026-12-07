@@ -1,0 +1,14 @@
+---
+import PostView from '~/views/post.astro';
+import {get_posts, post_slug, DEFAULT_LOCALE} from '~/i18n';
+
+// English posts: /<slug>/
+export async function getStaticPaths() {
+    return (await get_posts(DEFAULT_LOCALE)).map((post) => ({
+        params: {slug: post_slug(post)},
+        props: {post},
+    }));
+}
+---
+
+<PostView post={Astro.props.post}/>

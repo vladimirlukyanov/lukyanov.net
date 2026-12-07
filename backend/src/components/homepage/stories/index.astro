@@ -1,0 +1,148 @@
+---
+import {Picture} from 'astro:assets';
+import {format_date, post_url, t, type Locale, type Post} from '~/i18n';
+
+interface Props {
+    posts: Post[];
+    locale: Locale;
+    title?: string;
+}
+
+const {posts, locale, title = t(locale).latest_stories} = Astro.props;
+---
+
+{posts.length > 0 && (
+    <section class="stories" id="stories" aria-labelledby="stories-title">
+        <div class="container xl">
+            <header class="heading">
+                <h2 class="title serif" id="stories-title">{title}</h2>
+            </header>
+            <div class="grid">
+                {posts.map((post) => (
+                    <article class="story">
+                        <a href={post_url(post)} class="link">
+                            {post.data.image && (
+                                <div class="media">
+                                    <Picture src={post.data.image.url} alt={post.data.image.alt}
+                                             formats={['avif', 'webp']} widths={[480, 800]}
+                                             sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw"/>
+                                </div>
+                            )}
+                            <span class="label">{post.data.category}</span>
+                            <h3 class="headline serif">{post.data.title}</h3>
+                            <p class="teaser">{post.data.description}</p>
+                            <time class="date" datetime={post.data.published_date.toISOString()}>
+                                {format_date(post.data.published_date, locale)}
+                            </time>
+                        </a>
+                    </article>
+                ))}
+            </div>
+        </div>
+    </section>
+)}
+
+<style lang="scss">
+  @use "sass:string";
+
+  @use "~/styles/app.scss" as app;
+
+  $stories: (
+    padding-inline: var(--padding-inline),
+    padding-top: 4rem,
+    _responsive: (
+      md: (
+        padding-top: 5rem,
+      ),
+    ),
+    _subclasses: (
+      // Section title over a heavy rule, newspaper style
+      '.heading': (
+        display: flex,
+        align-items: baseline,
+        justify-content: space-between,
+        margin-bottom: 2rem,
+        padding-top: 1rem,
+        border-top: string.unquote('3px solid var(--xii-ink)'),
+      ),
+      '.title': (
+        margin: 0,
+        font-size: clamp(1.75rem, 1.5rem + 1vw, 2.375rem),
+        font-weight: 700,
+        letter-spacing: -0.01em,
+      ),
+      '.grid': (
+        display: grid,
+        gap: 3rem 2rem,
+        grid-template-columns: 1fr,
+        _responsive: (
+          md: (
+            grid-template-columns: repeat(2, 1fr),
+          ),
+          lg: (
+            grid-template-columns: repeat(3, 1fr),
+            gap: 3.5rem 2.5rem,
+          ),
+        ),
+      ),
+      '.story': (
+        _subclasses: (
+          '.link': (
+            display: flex,
+            flex-direction: column,
+            height: 100%,
+            text-decoration: none,
+            _subclasses: (
+              '&:hover': (
+                _subclasses: (
+                  ':global(img)': (
+                    transform: scale(1.04),
+                  ),
+                  '.headline': (
+                    text-decoration: underline,
+                    text-decoration-thickness: 1px,
+                    text-underline-offset: 0.15em,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          '.media': (
+            overflow: hidden,
+            margin-bottom: 1.25rem,
+            border-radius: 0.25rem,
+            aspect-ratio: string.unquote('3 / 2'),
+            background: var(--paper-alt),
+            _subclasses: (
+              ':global(img)': (
+                width: 100%,
+                height: 100%,
+                object-fit: cover,
+                transition: transform 0.5s ease,
+              ),
+            ),
+          ),
+          '.headline': (
+            margin: 0.5rem 0 0.75rem 0,
+            font-size: clamp(1.375rem, 1.25rem + 0.4vw, 1.625rem),
+            font-weight: 700,
+            line-height: 1.2,
+            text-wrap: balance,
+          ),
+          '.teaser': (
+            margin: 0 0 1rem 0,
+            color: var(--ink-muted),
+            line-height: 1.6,
+          ),
+          '.date': (
+            margin-top: auto,
+            font-size: 0.8125rem,
+            color: var(--ink-muted),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  @include app.generate-component($stories, '.stories', app.$config, app.$theme);
+</style>

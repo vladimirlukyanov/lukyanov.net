@@ -1,0 +1,27 @@
+---
+// The VL mark, inline so it needs no extra request. Shape and colors come from ./mark.svg.
+import source from './mark.svg?raw';
+
+// Pass a unique `id` when the mark appears more than once on a page: it names the gradient.
+interface Props {
+    id?: string;
+    class?: string;
+    title?: string;
+}
+
+const {id = 'vl-mark', class: className, title} = Astro.props;
+const gradient = `${id}-gradient`;
+const path = source.match(/<path[^>]*\sd="([^"]+)"/)![1];
+const stops = [...source.matchAll(/<stop offset="([\d.]+)" stop-color="([^"]+)"/g)]
+    .map(([, offset, color]) => ({offset, color}));
+---
+
+<svg class:list={['mark', className]} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 179.49 127.69"
+     role={title ? 'img' : undefined} aria-hidden={title ? undefined : 'true'} aria-label={title}>
+    <defs>
+        <linearGradient id={gradient} x1="89.75" y1="127.69" x2="89.75" y2="0" gradientUnits="userSpaceOnUse">
+            {stops.map((stop) => <stop offset={stop.offset} stop-color={stop.color}/>)}
+        </linearGradient>
+    </defs>
+    <path fill={`url(#${gradient})`} d={path}/>
+</svg>

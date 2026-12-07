@@ -6,8 +6,8 @@ const __dirname = dirname(__filename);
 
 import {defineConfig} from 'astro/config';
 
-import add_csh_nonce from './src/lib/utils/add_csh_nonce.ts'
 import {indexNow} from './src/lib/integration';
+import {LOCALE_CODES, DEFAULT_LOCALE} from './src/i18n/locales.ts';
 
 import {unified, rehypeHeadingIds} from '@astrojs/markdown-remark';
 
@@ -18,8 +18,16 @@ import sitemap from '@astrojs/sitemap';
 export default defineConfig({
   compressHTML: true,
   outDir: './dist/',
-  site: 'https://nulllab.net',
+  site: 'https://lukyanov.net',
   scopedStyleStrategy: 'where',
+  // English at /, other languages at /de/, /ru/ (see src/i18n)
+  i18n: {
+    locales: LOCALE_CODES,
+    defaultLocale: DEFAULT_LOCALE,
+    routing: {
+      prefixDefaultLocale: false,
+    },
+  },
   server: {
     host: true,
   },
@@ -29,7 +37,13 @@ export default defineConfig({
         rehypePlugins: [rehypeHeadingIds],
       }),
     }),
-    sitemap(),
+    sitemap({
+      // hreflang links between the translations of a page
+      i18n: {
+        defaultLocale: DEFAULT_LOCALE,
+        locales: Object.fromEntries(LOCALE_CODES.map((locale) => [locale, locale])),
+      },
+    }),
     // indexNow({
     //   key: process.env.INDEXNOW_KEY,
     //   location: 'indexnow'

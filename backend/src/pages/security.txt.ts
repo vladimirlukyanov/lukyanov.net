@@ -11,9 +11,6 @@ Expires: ${expires}
 # Preferred languages for security reports
 Preferred-Languages: en
 
-# Link to security policy page
-Policy: ${import.meta.env.SITE}/privacy-policy
-
 `.trim();
 
 export const GET: APIRoute = () => {
