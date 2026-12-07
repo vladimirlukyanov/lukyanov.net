@@ -1,0 +1,107 @@
+---
+// A large statement in muted text; the keywords are dark, bold links to a post,
+// each followed by a small inline image of that post's cover.
+// The text lives in src/i18n (statement).
+// The keyword link is written on one line on purpose: whitespace inside it
+// would show as a gap between the image and a following comma.
+import {Picture} from 'astro:assets';
+import {get_posts, post_slug, post_url, statement, type Locale} from '~/i18n';
+
+interface Props {
+    locale: Locale;
+}
+
+const {locale} = Astro.props;
+const posts = await get_posts(locale);
+
+const parts = statement(locale).map((part) => {
+    if (typeof part === 'string') return part;
+    const post = posts.find((entry) => post_slug(entry) === part.post);
+    return {
+        keyword: part.keyword,
+        url: post ? post_url(post) : undefined,
+        title: post?.data.title,
+        image: post?.data.image?.url,
+    };
+});
+---
+
+<section class="statement">
+    <div class="container xl">
+        <p class="text">
+            {parts.map((part) => typeof part === 'string' ? part : (
+                part.url ? (
+                    <a href={part.url} class="keyword" title={part.title}><strong>{part.keyword}</strong>{part.image && <span class="chip"><Picture src={part.image} alt="" formats={['avif', 'webp']} widths={[96, 192]} sizes="96px"/></span>}</a>
+                ) : <strong class="keyword">{part.keyword}</strong>
+            ))}
+        </p>
+    </div>
+</section>
+
+<style lang="scss">
+  @use "sass:string";
+
+  @use "~/styles/app.scss" as app;
+
+  $statement: (
+    padding-inline: var(--padding-inline),
+    padding-top: 4rem,
+    _responsive: (
+      md: (
+        padding-top: 6rem,
+      ),
+    ),
+    _subclasses: (
+      '.text': (
+        max-width: 64rem,
+        margin: 0,
+        font-size: clamp(1.625rem, 1.1rem + 2.2vw, 3.125rem),
+        font-weight: 400,
+        line-height: 1.5,
+        letter-spacing: -0.015em,
+        color: var(--ink-muted),
+        text-wrap: pretty,
+      ),
+      // Keyword + its image never wrap apart
+      '.keyword': (
+        white-space: nowrap,
+        color: var(--ink),
+        text-decoration: none,
+        _subclasses: (
+          'strong': (
+            font-weight: 700,
+            text-decoration: underline,
+            text-decoration-color: transparent,
+            text-decoration-thickness: 0.06em,
+            text-underline-offset: 0.12em,
+          ),
+          '&:hover strong, &:focus-visible strong': (
+            text-decoration-color: currentColor,
+          ),
+        ),
+      ),
+      // Image chip: about the height of a capital letter plus descender, centered on the line
+      '.chip': (
+        display: inline-block,
+        width: 1.75em,
+        height: 1.1em,
+        margin-left: 0.3em,
+        overflow: hidden,
+        vertical-align: -0.2em,
+        border-radius: 0.18em,
+        background: var(--paper-alt),
+        box-shadow: string.unquote('0 0 0 1px var(--xii-rule)'),
+        _subclasses: (
+          ':global(img)': (
+            display: block,
+            width: 100%,
+            height: 100%,
+            object-fit: cover,
+          ),
+        ),
+      ),
+    ),
+  );
+
+  @include app.generate-component($statement, '.statement', app.$config, app.$theme);
+</style>

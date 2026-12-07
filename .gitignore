@@ -3,7 +3,7 @@ cloud/.terraform.lock.hcl
 cloud/terraform.tfstate
 cloud/terraform.tfstate.backup
 terraform.tfstate
-
+tmp
 
 # build output
 frontend/

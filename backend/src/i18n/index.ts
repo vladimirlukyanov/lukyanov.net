@@ -148,3 +148,32 @@ export async function get_post_alternates(post: Post): Promise<Partial<Record<Lo
 /** Locale → URL of the homepage in every language. */
 export const home_alternates = (): Record<Locale, string> =>
     Object.fromEntries(LOCALE_CODES.map((locale) => [locale, locale_url(locale)])) as Record<Locale, string>;
+
+// ── Homepage statement ─────────────────────────────────────────────────
+// Plain text, plus keywords that link to a post (by its folder name) and show its cover inline.
+// A keyword whose post is missing in that language is shown as plain bold text.
+
+export type StatementPart = string | {keyword: string; post: string};
+
+const STATEMENT: Record<Locale, StatementPart[]> = {
+    en: [
+        'I write ', {keyword: 'code', post: 'scssleon-config-driven-css'},
+        ' that stays fast and simple, build ', {keyword: 'infrastructure', post: 'infrastructure-as-code-for-one'},
+        ' that keeps running on its own, and read ', {keyword: 'books', post: 'what-i-read-this-year'},
+        ' that change how I think about both.',
+    ],
+    de: [
+        'Ich schreibe ', {keyword: 'Code', post: 'scssleon-config-driven-css'},
+        ', der schnell und einfach bleibt, baue ', {keyword: 'Infrastruktur', post: 'infrastructure-as-code-for-one'},
+        ', die von selbst läuft, und lese ', {keyword: 'Bücher', post: 'what-i-read-this-year'},
+        ', die verändern, wie ich über beides denke.',
+    ],
+    ru: [
+        'Я пишу ', {keyword: 'код', post: 'scssleon-config-driven-css'},
+        ', который остаётся быстрым и простым, строю ', {keyword: 'инфраструктуру', post: 'infrastructure-as-code-for-one'},
+        ', которая работает сама по себе, и читаю ', {keyword: 'книги', post: 'what-i-read-this-year'},
+        ', которые меняют мой взгляд и на то, и на другое.',
+    ],
+};
+
+export const statement = (locale: Locale): StatementPart[] => STATEMENT[locale];
