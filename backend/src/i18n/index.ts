@@ -177,3 +177,61 @@ const STATEMENT: Record<Locale, StatementPart[]> = {
 };
 
 export const statement = (locale: Locale): StatementPart[] => STATEMENT[locale];
+
+// ── Homepage intro ─────────────────────────────────────────────────────
+// A paragraph in dark text with quieter asides (note), pastel highlighted links (pill)
+// and a project name with its mark (brand), then a call-to-action line.
+// Links that start with http open in a new tab.
+
+export type PillTone = 'butter' | 'sky' | 'mint' | 'lilac' | 'peach';
+export type IntroPart =
+    | string
+    | {note: string}
+    | {pill: string; href: string; tone: PillTone}
+    | {brand: string; href: string};
+export type Intro = {text: IntroPart[]; cta: IntroPart[]};
+
+const SCSSLEON_URL = 'https://github.com/nulllogic/scssleon';
+const GITHUB_URL = 'https://github.com/vladimirlukyanov';
+const INSTAGRAM_URL = 'https://www.instagram.com/lukyanov.vladimir/';
+
+const INTRO: Record<Locale, Intro> = {
+    en: {
+        text: [
+            'I’m Vladimir, a software engineer. More than a decade of building systems that stay fast and easy to maintain, from full-stack apps to cloud infrastructure. Lately I’m working on ',
+            {brand: 'SCSSLEON', href: SCSSLEON_URL},
+            {note: ', a config-driven CSS framework, for styles you can still read a year later. '},
+            'I think out loud in ', {pill: 'writing', href: '#stories', tone: 'butter'},
+            {note: ', and live on '}, {pill: 'GitHub', href: GITHUB_URL, tone: 'sky'},
+            {note: ' and '}, {pill: 'Instagram', href: INSTAGRAM_URL, tone: 'lilac'},
+            {note: '.'},
+        ],
+        cta: [{note: 'Got something in mind? '}, {pill: 'work with me', href: '#about', tone: 'peach'}],
+    },
+    de: {
+        text: [
+            'Ich bin Vladimir, Softwareentwickler. Seit über zehn Jahren baue ich Systeme, die schnell und gut wartbar bleiben, von Full-Stack-Anwendungen bis zur Cloud-Infrastruktur. Zurzeit arbeite ich an ',
+            {brand: 'SCSSLEON', href: SCSSLEON_URL},
+            {note: ', einem konfigurationsgetriebenen CSS-Framework, für Styles, die man auch nach einem Jahr noch lesen kann. '},
+            'Ich denke laut in ', {pill: 'Beiträgen', href: '#stories', tone: 'butter'},
+            {note: ' und bin auf '}, {pill: 'GitHub', href: GITHUB_URL, tone: 'sky'},
+            {note: ' und '}, {pill: 'Instagram', href: INSTAGRAM_URL, tone: 'lilac'},
+            {note: ' unterwegs.'},
+        ],
+        cta: [{note: 'Etwas im Sinn? '}, {pill: 'lass uns zusammenarbeiten', href: '#about', tone: 'peach'}],
+    },
+    ru: {
+        text: [
+            'Я Владимир, инженер-программист. Больше десяти лет строю системы, которые остаются быстрыми и простыми в поддержке, от full-stack-приложений до облачной инфраструктуры. Сейчас работаю над ',
+            {brand: 'SCSSLEON', href: SCSSLEON_URL},
+            {note: ', CSS-фреймворком на конфигурации, для стилей, которые легко читать и через год. '},
+            'Размышляю вслух в ', {pill: 'статьях', href: '#stories', tone: 'butter'},
+            {note: ', а живу на '}, {pill: 'GitHub', href: GITHUB_URL, tone: 'sky'},
+            {note: ' и в '}, {pill: 'Instagram', href: INSTAGRAM_URL, tone: 'lilac'},
+            {note: '.'},
+        ],
+        cta: [{note: 'Есть идея? '}, {pill: 'давайте работать вместе', href: '#about', tone: 'peach'}],
+    },
+};
+
+export const intro = (locale: Locale): Intro => INTRO[locale];

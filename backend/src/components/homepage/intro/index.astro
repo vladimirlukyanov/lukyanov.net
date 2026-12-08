@@ -1,0 +1,152 @@
+---
+// A short introduction in dark text with quieter asides in muted gray, links as pastel
+// highlighted "pills", a project name with its mark, and a call-to-action line under it.
+// The text lives in src/i18n (intro).
+// Each link is written on one line on purpose: whitespace inside it would show as a gap.
+import Logo from '~/components/logo/index.astro';
+import {intro, type Locale} from '~/i18n';
+
+interface Props {
+    locale: Locale;
+}
+
+const {text, cta} = intro(Astro.props.locale);
+const lines = [{class: 'line', parts: text}, {class: 'line cta', parts: cta}];
+
+/** Links to other sites open in a new tab */
+const external = (href: string) => href.startsWith('http') ? {target: '_blank', rel: 'noopener'} : {};
+---
+
+<section class="intro">
+    <div class="container xl">
+        <p class="text">
+            {lines.map((line) => (
+                <span class={line.class}>
+                    {line.parts.map((part) =>
+                        typeof part === 'string' ? part
+                        : 'note' in part ? <span class="note">{part.note}</span>
+                        : 'pill' in part ? <a href={part.href} class:list={['pill', part.tone]} {...external(part.href)}>{part.pill}</a>
+                        : <a href={part.href} class="brand" {...external(part.href)}><Logo id="intro-brand-mark" class="brand-mark"/>{part.brand}</a>
+                    )}
+                </span>
+            ))}
+        </p>
+    </div>
+</section>
+
+<style lang="scss">
+  @use "sass:string";
+
+  @use "~/styles/app.scss" as app;
+
+  $ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  $intro: (
+    // Pastel pill backgrounds; deeper, quieter tints on the dark theme
+    _colors: (
+      light: (
+        pill-butter: #ffefad,
+        pill-sky: #d4e6ff,
+        pill-mint: #d6f0dd,
+        pill-lilac: #e9defc,
+        pill-peach: #ffdfd1,
+      ),
+      dark: (
+        pill-butter: oklch(0.38 0.06 95),
+        pill-sky: oklch(0.36 0.06 255),
+        pill-mint: oklch(0.36 0.05 155),
+        pill-lilac: oklch(0.36 0.07 300),
+        pill-peach: oklch(0.38 0.06 40),
+      ),
+    ),
+    padding-inline: var(--padding-inline),
+    padding-top: 3rem,
+    _responsive: (
+      md: (
+        padding-top: 4.5rem,
+      ),
+    ),
+    _subclasses: (
+      '.text': (
+        max-width: 64rem,
+        margin: 0,
+        font-size: clamp(1.25rem, 0.95rem + 1.4vw, 2.125rem),
+        font-weight: 500,
+        line-height: 1.42,
+        letter-spacing: -0.02em,
+        color: var(--ink),
+        text-wrap: pretty,
+      ),
+      '.line': (
+        display: block,
+      ),
+      '.cta': (
+        margin-top: 1.4em,
+      ),
+      '.note': (
+        font-weight: 400,
+        color: var(--ink-muted),
+      ),
+
+      // Highlighted link: stays one piece, a little more vivid and bigger on hover
+      '.pill': (
+        display: inline-block,
+        margin-inline: -0.02em,
+        padding: 0.04em 0.16em,
+        border-radius: 0.2em,
+        color: var(--ink),
+        text-decoration: none,
+        transition: string.unquote('filter 0.2s #{$ease-out}, scale 0.2s #{$ease-out}'),
+        -webkit-tap-highlight-color: transparent,
+        _subclasses: (
+          '&:hover, &:focus-visible': (
+            filter: saturate(1.6),
+            scale: 1.04,
+          ),
+          '&:active': (
+            scale: 0.97,
+          ),
+          '&.butter': (background: var(--pill-butter)),
+          '&.sky': (background: var(--pill-sky)),
+          '&.mint': (background: var(--pill-mint)),
+          '&.lilac': (background: var(--pill-lilac)),
+          '&.peach': (background: var(--pill-peach)),
+          '&:focus-visible': (
+            outline: string.unquote('2px solid var(--xii-ink)'),
+            outline-offset: 2px,
+          ),
+        ),
+        _atrule: (
+          '@media (prefers-reduced-motion: reduce)': (
+            transition: none,
+          ),
+        ),
+      ),
+
+      // Project name with its mark in front; the mark draws its colors on hover
+      '.brand': (
+        margin-inline: 0.14em,
+        font-weight: 600,
+        letter-spacing: -0.035em,
+        white-space: nowrap,
+        color: var(--ink),
+        text-decoration: none,
+        transition: string.unquote('opacity 0.2s #{$ease-out}'),
+        _subclasses: (
+          '&:hover': (
+            opacity: 0.75,
+          ),
+          ':global(.brand-mark)': (
+            display: inline-block,
+            width: 1.15em,
+            height: 0.82em,
+            margin-right: 0.28em,
+            vertical-align: -0.06em,
+          ),
+        ),
+      ),
+    ),
+  );
+
+  @include app.generate-component($intro, '.intro', app.$config, app.$theme);
+</style>

@@ -401,7 +401,9 @@ const languages = LOCALE_CODES.map((code) => ({
             width: auto,
           ),
         ),
-        transition: string.unquote('margin-inline 0.45s cubic-bezier(0.22, 1, 0.36, 1)'),
+        // The logical longhands, not the margin-inline shorthand: Safari does not
+        // animate a transition listed on the shorthand and jumps to the end value.
+        transition: string.unquote('margin-inline-start 0.45s cubic-bezier(0.22, 1, 0.36, 1), margin-inline-end 0.45s cubic-bezier(0.22, 1, 0.36, 1)'),
         _atrule: (
           '@media (prefers-reduced-motion: reduce)': (
             transition: none,
