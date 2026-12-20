@@ -20,7 +20,9 @@ const UI = {
         home: 'home',
         nav_main: 'Main',
         nav_stories: 'Stories',
-        nav_about: 'About',
+        nav_work: 'Work',
+        nav_meet: 'Meet Vladimir',
+        nav_books: 'Books',
         menu: 'Menu',
         all_stories: 'All stories',
         latest: 'Latest',
@@ -41,6 +43,11 @@ const UI = {
         about_lead: 'I’m a software engineer with more than a decade of experience building systems that are fast, scalable and easy to maintain, from full-stack applications to cloud infrastructure.',
         about_text: 'I maintain open-source projects such as SCSSLEON, mentor developers, and write about what I learn along the way. When I’m offline, I’m probably trying a new programming language, hiking, or reading an obscure sci-fi novel.',
         portrait_alt: 'Vladimir Lukyanov',
+        nav_footer: 'Footer',
+        social: 'Elsewhere',
+        sitemap: 'Sitemap',
+        contact: 'Contact',
+        new_tab: 'opens in a new tab',
     },
     de: {
         site_title: 'Vladimir Lukyanov',
@@ -51,7 +58,9 @@ const UI = {
         home: 'Startseite',
         nav_main: 'Hauptmenü',
         nav_stories: 'Beiträge',
-        nav_about: 'Über mich',
+        nav_work: 'Arbeit',
+        nav_meet: 'Vladimir kennenlernen',
+        nav_books: 'Bücher',
         menu: 'Menü',
         all_stories: 'Alle Beiträge',
         latest: 'Neu',
@@ -72,6 +81,11 @@ const UI = {
         about_lead: 'Ich bin Softwareentwickler mit mehr als zehn Jahren Erfahrung und baue Systeme, die schnell, skalierbar und gut wartbar sind – von Full-Stack-Anwendungen bis zur Cloud-Infrastruktur.',
         about_text: 'Ich pflege Open-Source-Projekte wie SCSSLEON, begleite andere Entwickler als Mentor und schreibe über das, was ich dabei lerne. Offline probiere ich meist eine neue Programmiersprache aus, gehe wandern oder lese einen obskuren Science-Fiction-Roman.',
         portrait_alt: 'Vladimir Lukyanov',
+        nav_footer: 'Fußzeile',
+        social: 'Anderswo',
+        sitemap: 'Sitemap',
+        contact: 'Kontakt',
+        new_tab: 'öffnet in einem neuen Tab',
     },
     ru: {
         site_title: 'Владимир Лукьянов',
@@ -82,7 +96,9 @@ const UI = {
         home: 'главная',
         nav_main: 'Главное меню',
         nav_stories: 'Статьи',
-        nav_about: 'Обо мне',
+        nav_work: 'Работа',
+        nav_meet: 'Знакомство',
+        nav_books: 'Книги',
         menu: 'Меню',
         all_stories: 'Все статьи',
         latest: 'Новое',
@@ -103,6 +119,11 @@ const UI = {
         about_lead: 'Я инженер-программист с более чем десятилетним опытом: создаю быстрые, масштабируемые и удобные в поддержке системы — от full-stack-приложений до облачной инфраструктуры.',
         about_text: 'Я поддерживаю open-source-проекты, например SCSSLEON, помогаю разработчикам как ментор и пишу о том, чему учусь по ходу. Вне работы я, скорее всего, пробую новый язык программирования, хожу в походы или читаю малоизвестный научно-фантастический роман.',
         portrait_alt: 'Владимир Лукьянов',
+        nav_footer: 'Подвал сайта',
+        social: 'Я в сети',
+        sitemap: 'Карта сайта',
+        contact: 'Связаться',
+        new_tab: 'откроется в новой вкладке',
     },
 } satisfies Record<Locale, Record<string, string>>;
 
@@ -122,6 +143,17 @@ export const locale_url = (locale: Locale, path = ''): string => {
 
 export const format_date = (date: Date, locale: Locale): string =>
     date.toLocaleDateString(LOCALES[locale].date, {year: 'numeric', month: 'long', day: 'numeric'});
+
+/** Main menu, shared by the header and the footer: plain links for now, no dropdowns. */
+export const main_nav = (locale: Locale): {label: string; href: string}[] => {
+    const ui = t(locale);
+    const home = locale_url(locale);
+    return [
+        {label: ui.nav_work, href: `${home}#work`},
+        {label: ui.nav_meet, href: `${home}#about`},
+        {label: ui.nav_books, href: `${home}#books`},
+    ];
+};
 
 // ── Posts ───────────────────────────────────────────────────────────────
 

@@ -1,11 +1,11 @@
 ---
 // Floating header bar, as wide as the container, with a gap above it.
-// Three separate translucent panels with a small gap between them: logo | menu with a mega menu (centered) | language, theme, search.
+// Three separate translucent panels with a small gap between them: logo | menu links (centered) | language, theme, search.
 // Phones: the menu and languages move into the same panel, opened by the menu button.
 import {Picture} from 'astro:assets';
 import Logo from '~/components/logo/index.astro';
 import Search from '~/components/search/index.astro';
-import {LOCALES, LOCALE_CODES, DEFAULT_LOCALE, get_posts, locale_url, post_url, t, type Locale} from '~/i18n';
+import {LOCALES, LOCALE_CODES, DEFAULT_LOCALE, get_posts, locale_url, main_nav, post_url, t, type Locale} from '~/i18n';
 
 interface Props {
     locale?: Locale;
@@ -15,6 +15,8 @@ interface Props {
 const {locale = DEFAULT_LOCALE, alternates = {}} = Astro.props;
 const ui = t(locale);
 const home = locale_url(locale);
+
+const nav = main_nav(locale);
 
 const latest = (await get_posts(locale)).slice(0, 3);
 
@@ -40,18 +42,11 @@ const languages = LOCALE_CODES.map((code) => ({
 
             <!-- Center: menu -->
             <ul class="center nav horizontal">
-                <li class="item">
-                    <button type="button" class="link mega-toggle" aria-expanded="false" aria-controls="megamenu">
-                        {ui.nav_stories}
-                        <svg class="chevron" viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor"
-                             stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="m3 4.5 3 3 3-3"/>
-                        </svg>
-                    </button>
-                </li>
-                <li class="item">
-                    <a href={`${home}#about`} class="link" itemprop="url">{ui.nav_about}</a>
-                </li>
+                {nav.map((item) => (
+                    <li class="item">
+                        <a href={item.href} class="link" itemprop="url">{item.label}</a>
+                    </li>
+                ))}
             </ul>
 
             <!-- Right: languages, theme, search (+ menu button on phones) -->
@@ -105,7 +100,9 @@ const languages = LOCALE_CODES.map((code) => ({
                     <a href={`${home}#stories`} class="all">{ui.all_stories} <span aria-hidden="true">→</span></a>
                     <!-- Phones only: the items of the center and right columns -->
                     <ul class="mobile">
-                        <li><a href={`${home}#about`} class="link">{ui.nav_about}</a></li>
+                        {nav.map((item) => (
+                            <li><a href={item.href} class="link">{item.label}</a></li>
+                        ))}
                         <li>
                             <ul class="languages" aria-label={ui.language}>
                                 {languages.map((language) => (
@@ -347,7 +344,7 @@ const languages = LOCALE_CODES.map((code) => ({
   $panel: (
     display: flex,
     align-items: center,
-    min-height: 4rem,
+    min-height: 3.5rem,
     border: string.unquote('1px solid color-mix(in oklab, var(--xii-rule) 70%, transparent)'),
     border-radius: 0.75rem,
     background: string.unquote('color-mix(in oklab, var(--xii-paper) 68%, transparent)'),

@@ -22,4 +22,4 @@ services:
       - ./frontend:/app/dist
       - ${SCSSLEON_DIR:-../scssleon}/scss:/app/src/styles/scss
     ports:
-      - 127.0.0.1:${PORT:-4321}:4321
+      - 127.0.0.1:${PORT:-4331}:4321
