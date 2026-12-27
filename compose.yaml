@@ -1,10 +1,10 @@
 # lukyanov.net: Astro
 #
-#   make watch   → docker compose up               (dev server on http://localhost:4321)
+#   make watch   → docker compose up               (dev server on http://localhost:4329)
 #   make html    → docker compose run astro build  (site → frontend/)
 #   make sync    → build, then upload the site to lukyanov.net
 #
-# PORT overrides the host port, e.g. when another site already uses 4321.
+# PORT overrides the host port, e.g. when another site already uses 4329.
 name: lukyanov
 
 services:
@@ -22,4 +22,4 @@ services:
       - ./frontend:/app/dist
       - ${SCSSLEON_DIR:-../scssleon}/scss:/app/src/styles/scss
     ports:
-      - 127.0.0.1:${PORT:-4331}:4321
+      - 127.0.0.1:${PORT:-4329}:4321
