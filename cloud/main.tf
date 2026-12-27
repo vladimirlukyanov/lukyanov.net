@@ -1,3 +1,10 @@
+# The TXT record already existed (SES SPF, created outside Terraform): adopt it instead of
+# creating a second one. Does nothing once the record is in the state.
+import {
+  to = module.website-static-cloudfront-s3.aws_route53_record.txt["main"]
+  id = "Z00057562TM5OS6CLMCVS_lukyanov.net_TXT"
+}
+
 module "website-static-cloudfront-s3" {
   # TODO: switch back to the Registry source once it lists 1.1.2:
   #   source  = "nulllogic/website-static-cloudfront-s3/aws"
@@ -12,8 +19,11 @@ module "website-static-cloudfront-s3" {
       domain       = "lukyanov.net"
       www_redirect = true # www.lukyanov.net/* -> 301 -> lukyanov.net/*
 
-      # No txt_records: the apex TXT record (SES SPF) is managed outside Terraform,
-      # and the module would conflict with it.
+      # All TXT values of the bare domain live in one DNS record, so keep every one of them here.
+      txt_records = [
+        "v=spf1 include:amazonses.com ~all", # SES SPF: outgoing mail depends on it
+        var.google_site_verification,        # full "google-site-verification=…" value from .env
+      ]
 
       s3 = {
         bucket = "lukyanov.net"
