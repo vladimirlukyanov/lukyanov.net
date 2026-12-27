@@ -6,6 +6,7 @@
 //
 // To add a language: add it to LOCALES (./locales.ts) and to UI below.
 import {getCollection, type CollectionEntry} from 'astro:content';
+import {SHOW_ABOUT} from '~/consts';
 import {LOCALES, DEFAULT_LOCALE, LOCALE_CODES, type Locale} from './locales';
 
 export {LOCALES, DEFAULT_LOCALE, LOCALE_CODES, type Locale};
@@ -150,7 +151,7 @@ export const main_nav = (locale: Locale): {label: string; href: string}[] => {
     const home = locale_url(locale);
     return [
         {label: ui.nav_work, href: `${home}#work`},
-        {label: ui.nav_meet, href: `${home}#about`},
+        ...(SHOW_ABOUT ? [{label: ui.nav_meet, href: `${home}#about`}] : []),
         {label: ui.nav_books, href: `${home}#books`},
     ];
 };
