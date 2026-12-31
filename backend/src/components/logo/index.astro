@@ -3,6 +3,7 @@
 // At rest it is neutral gray like favicon.svg (dark gray on light, light gray on dark).
 // When its link is hovered or focused, the sunset colors are "drawn" along the letters, left to right:
 // a thick pen stroke inside a mask goes down and up the V, then down the L and along its base.
+// With `scene`, two palms grow behind the V at the same time and a martini lands on the foot of the L.
 import source from './mark.svg?raw';
 
 // Pass a unique `id` when the mark appears more than once on a page: it names the gradients.
@@ -10,9 +11,11 @@ interface Props {
     id?: string;
     class?: string;
     title?: string;
+    /** Palms and a martini behind the letters on hover. They reach past the mark, so it needs free space around it. */
+    scene?: boolean;
 }
 
-const {id = 'vl-mark', class: className, title} = Astro.props;
+const {id = 'vl-mark', class: className, title, scene = false} = Astro.props;
 const neutral = `${id}-neutral`;
 const sunset = `${id}-sunset`;
 const pen = `${id}-pen`;
@@ -23,6 +26,20 @@ const PEN_PATH = 'M14 -14 L53 132 L104 -14 L127 -14 L127 110 L195 110';
 const path = source.match(/<path[^>]*\sd="([^"]+)"/)![1];
 const stops = [...source.matchAll(/<stop offset="([\d.]+)" stop-color="([^"]+)"/g)]
     .map(([, offset, color]) => ({offset, color}));
+
+// Palms: `at` is the crown; the trunk is drawn from the ground up to it. The fronds are shared.
+const PALMS = [
+    {name: 'tall', at: '62 -25', scale: 0.9, trunk: 'M66 80 Q68 20 62 -25'},
+    {name: 'short', at: '-11 6', scale: 0.95, trunk: 'M22 127 Q-4 70 -11 6'},
+];
+const FRONDS = [
+    'M0 0 Q-20 -8 -34 26 Q-15 7 0 0Z',
+    'M0 0 Q-24 -24 -44 2 Q-20 -8 0 0Z',
+    'M0 0 Q-12 -32 -32 -26 Q-10 -18 0 0Z',
+    'M0 0 Q12 -32 32 -26 Q10 -18 0 0Z',
+    'M0 0 Q24 -24 44 2 Q20 -8 0 0Z',
+    'M0 0 Q20 -8 34 26 Q15 7 0 0Z',
+];
 ---
 
 <svg class:list={['mark', className]} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 179.49 127.69"
@@ -40,6 +57,30 @@ const stops = [...source.matchAll(/<stop offset="([\d.]+)" stop-color="([^"]+)"/
                   stroke-linecap="round" stroke-linejoin="round"/>
         </mask>
     </defs>
+    {scene && (
+        <g class="scene">
+            {PALMS.map((palm) => (
+                <g class={`palm ${palm.name}`}>
+                    <path class="trunk" d={palm.trunk} pathLength="1" fill="none" stroke-width="7"/>
+                    <g transform={`translate(${palm.at}) scale(${palm.scale})`}>
+                        <g class="crown">
+                            {FRONDS.map((d) => <path d={d}/>)}
+                        </g>
+                    </g>
+                </g>
+            ))}
+            <!-- Origin: the middle of the glass's foot, standing on the L -->
+            <g transform="translate(178 90)">
+                <g class="martini">
+                    <path class="drink" d="M-21 -53 H21 L0 -30Z"/>
+                    <path class="glass" d="M-30 -62 H30 L0 -29Z M0 -29 V0 M-15 0 H15" fill="none" stroke-width="6"
+                          stroke-linecap="round" stroke-linejoin="round"/>
+                    <path class="pick" d="M-4 -44 L20 -78" fill="none" stroke-width="4" stroke-linecap="round"/>
+                    <circle class="olive" cx="9" cy="-63" r="8"/>
+                </g>
+            </g>
+        </g>
+    )}
     <path class="base" fill={`url(#${neutral})`} d={path}/>
     <path class="color" fill={`url(#${sunset})`} d={path} mask={`url(#${pen})`}/>
 </svg>
@@ -49,16 +90,29 @@ const stops = [...source.matchAll(/<stop offset="([\d.]+)" stop-color="([^"]+)"/
 
   @use "~/styles/app.scss" as app;
 
+  $ease-out: cubic-bezier(0.33, 1, 0.68, 1);
+  $ease-in-out: cubic-bezier(0.45, 0, 0.35, 1);
+  // Goes a little past the end and settles back
+  $ease-settle: cubic-bezier(0.34, 1.45, 0.5, 1);
+
   // Same grays as favicon.svg, but following the site theme, not only the OS setting
   $mark: (
     _colors: (
       light: (
         logo-top: #1c1c1c,
         logo-bottom: #6e6e6e,
+        logo-palm: #00a59b,
+        logo-glass: #0091b3,
+        logo-drink: #ff5fa8,
+        logo-olive: #5f9e1f,
       ),
       dark: (
         logo-top: #f5f5f5,
         logo-bottom: #8f8f8f,
+        logo-palm: #1fd6c4,
+        logo-glass: #7be9ff,
+        logo-drink: #ff5fa8,
+        logo-olive: #b6f04a,
       ),
     ),
     overflow: visible,
@@ -74,7 +128,38 @@ const stops = [...source.matchAll(/<stop offset="([\d.]+)" stop-color="([^"]+)"/
       '.pen': (
         stroke-dasharray: 1,
         stroke-dashoffset: 1,
-        transition: string.unquote('stroke-dashoffset 0.45s cubic-bezier(0.33, 1, 0.68, 1)'),
+        transition: string.unquote('stroke-dashoffset 0.5s #{$ease-out}'),
+      ),
+      // The scene at rest; these transitions play when the pointer leaves, all together and quicker
+      '.scene': (
+        pointer-events: none,
+      ),
+      '.trunk': (
+        stroke: var(--logo-palm),
+        stroke-dasharray: 1,
+        stroke-dashoffset: 1,
+        opacity: 0,
+        transition: string.unquote('stroke-dashoffset 0.4s #{$ease-out}, opacity 0.3s ease'),
+      ),
+      '.crown': (
+        fill: var(--logo-palm),
+        opacity: 0,
+        transform: string.unquote('translateY(30px) scale(0.2)'),
+        transition: string.unquote('transform 0.4s #{$ease-out}, opacity 0.25s ease'),
+      ),
+      '.martini': (
+        opacity: 0,
+        transform: string.unquote('translateY(-24px) rotate(24deg) scale(0.6)'),
+        transition: string.unquote('transform 0.4s #{$ease-out}, opacity 0.25s ease'),
+      ),
+      '.glass, .pick': (
+        stroke: var(--logo-glass),
+      ),
+      '.drink': (
+        fill: var(--logo-drink),
+      ),
+      '.olive': (
+        fill: var(--logo-olive),
       ),
     ),
   );
@@ -89,14 +174,43 @@ const stops = [...source.matchAll(/<stop offset="([\d.]+)" stop-color="([^"]+)"/
 
     .pen {
       stroke-dashoffset: 0;
+      transition: stroke-dashoffset 1.6s $ease-in-out;
+    }
+
+    .trunk {
+      stroke-dashoffset: 0;
+      opacity: 1;
+      transition: stroke-dashoffset 0.8s $ease-out 0.15s, opacity 0.15s ease 0.15s;
+    }
+
+    .crown {
+      opacity: 1;
+      transform: none;
+      transition: transform 0.9s $ease-settle 0.35s, opacity 0.3s ease 0.35s;
+    }
+
+    // The second palm follows the first
+    .tall .trunk {
+      transition-delay: 0.35s;
+    }
+
+    .tall .crown {
+      transition-delay: 0.55s;
+    }
+
+    // Lands as the pen reaches the foot of the L
+    .martini {
+      opacity: 1;
+      transform: rotate(6deg);
+      transition: transform 0.8s $ease-settle 1.05s, opacity 0.25s ease 1.05s;
     }
   }
 
-  // Reduced motion: the colors still switch, without the sweep and the lift
+  // Reduced motion: the colors and the scene still switch, without the sweep and the movement
   @media (prefers-reduced-motion: reduce) {
     .mark,
-    .mark .pen {
-      transition: none;
+    .mark :is(.pen, .trunk, .crown, .martini) {
+      transition: none !important;
     }
 
     :global(a:hover) .mark,
