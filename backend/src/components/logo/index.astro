@@ -3,7 +3,7 @@
 // At rest it is neutral gray like favicon.svg (dark gray on light, light gray on dark).
 // When its link is hovered or focused, the sunset colors are "drawn" along the letters, left to right:
 // a thick pen stroke inside a mask goes down and up the V, then down the L and along its base.
-// With `scene`, a flamingo steps out from behind the V, a palm grows and a martini lands on the foot of the L.
+// With `scene`, a small flamingo steps out from under the V, a palm grows and a martini lands on the foot of the L.
 import source from './mark.svg?raw';
 
 // Pass a unique `id` when the mark appears more than once on a page: it names the gradients.
@@ -63,13 +63,13 @@ const FRONDS = [
                     </g>
                 </g>
             </g>
-            <!-- Origin: the foot it stands on -->
-            <g transform="translate(-6 126)">
+            <!-- Origin: the foot, level with the letters, under the V's left arm; about as tall as the martini -->
+            <g transform="translate(14 126) scale(0.48)">
                 <g class="flamingo">
-                    <path class="legs" d="M0 -60 V0 H-9 M8 -60 L20 -38 L2 -29" fill="none" stroke-width="5"
+                    <path class="legs" d="M0 -60 V0 H-9 M8 -60 L20 -38 L2 -29" fill="none" stroke-width="8"
                           stroke-linecap="round" stroke-linejoin="round"/>
                     <path class="neck" d="M-18 -74 C-50 -82 -44 -108 -30 -116 C-16 -125 -20 -146 -35 -142" fill="none"
-                          stroke-width="10" stroke-linecap="round"/>
+                          stroke-width="12" stroke-linecap="round"/>
                     <path class="body" d="M-26 -76 C-18 -98 10 -98 38 -70 C20 -50 -20 -50 -26 -76Z"/>
                     <path class="beak" d="M-34 -148 Q-54 -144 -50 -125 Q-44 -134 -34 -136Z"/>
                 </g>
@@ -110,7 +110,7 @@ const FRONDS = [
         logo-glass: #0091b3,
         logo-drink: #ff5fa8,
         logo-olive: #5f9e1f,
-        logo-flamingo: #f0604a,
+        logo-flamingo: #ee6a9f,
         logo-beak: #1c1c1c,
       ),
       dark: (
@@ -120,7 +120,7 @@ const FRONDS = [
         logo-glass: #7be9ff,
         logo-drink: #ff5fa8,
         logo-olive: #b6f04a,
-        logo-flamingo: #ff8f7a,
+        logo-flamingo: #ff9ec6,
         logo-beak: #ffffff,
       ),
     ),
@@ -158,7 +158,7 @@ const FRONDS = [
       ),
       '.flamingo': (
         opacity: 0,
-        transform: string.unquote('translateX(50px) rotate(10deg) scale(0.7)'),
+        transform: string.unquote('translateX(60px) rotate(10deg) scale(0.6)'),
         transition: string.unquote('transform 0.3s #{$ease-out}, opacity 0.2s ease'),
       ),
       '.legs, .neck': (
