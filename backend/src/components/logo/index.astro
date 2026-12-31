@@ -189,8 +189,9 @@ const FRONDS = [
 
   @include app.generate-component($mark, '.mark', app.$config, app.$theme);
 
-  // Hovering or keyboard-focusing the link around the mark (header, footer), or the mark itself
-  :global(a:hover) .mark,
+  // Hovering or keyboard-focusing the link around the mark (header, footer), or the mark itself.
+  // .hovered: the header's logo was clicked and the next page has loaded (see components/header)
+  :global(:is(a:hover, a.hovered)) .mark,
   :global(a:focus-visible) .mark,
   .mark:hover {
     transform: translateY(-1px) scale(1.04);
@@ -233,7 +234,7 @@ const FRONDS = [
       transition: none !important;
     }
 
-    :global(a:hover) .mark,
+    :global(:is(a:hover, a.hovered)) .mark,
     :global(a:focus-visible) .mark,
     .mark:hover {
       transform: none;

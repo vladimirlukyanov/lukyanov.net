@@ -36,6 +36,16 @@ const languages = LOCALE_CODES.map((code) => ({
             <!-- Left: logo -->
             <div class="left">
                 <a href={home} class="brand" title={`${ui.site_title}: ${ui.home}`}>
+                    {/* The logo was clicked on the page before, so the mouse is still on it: start with the
+                        finished hover state instead of playing it again. Runs before the logo exists,
+                        so nothing can animate into place. The script below ends it. */}
+                    <script is:inline>
+                        try {
+                            if (Date.now() - sessionStorage.getItem('logo_hover') < 10000)
+                                document.currentScript.parentElement.classList.add('hovered');
+                            sessionStorage.removeItem('logo_hover');
+                        } catch {}
+                    </script>
                     <Logo id="vl-header" class="logo" scene/>
                 </a>
             </div>
@@ -625,6 +635,40 @@ const languages = LOCALE_CODES.map((code) => ({
 
     document.dispatchEvent(new CustomEvent('theme_change', {detail: {theme}}));
   });
+
+  // ── Logo hover ────────────────────────────────────────────────────────
+  // Keeps the hover state when a click on the logo loads the next page. A new page only knows
+  // about the mouse once it moves, so .hovered stands in for :hover until the mouse leaves.
+  const brand = document.querySelector<HTMLAnchorElement>('.header .brand');
+
+  if (brand) {
+    const end_hover = () => brand.classList.remove('hovered');
+
+    brand.addEventListener('pointerleave', end_hover);
+    document.documentElement.addEventListener('pointerleave', end_hover);
+
+    // The mouse can leave while the page loads, then the logo never hears of it
+    window.addEventListener('pointermove', (event) => {
+      if (!brand.contains(event.target as Node)) end_hover();
+    }, {passive: true});
+
+    // Back button: the browser shows the old page as it was left
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted) end_hover();
+    });
+
+    // Mouse only: touch has no hover to keep, and the keyboard sends no pointerType.
+    // Not when the click opens a new tab or window: this page stays.
+    brand.addEventListener('click', (event) => {
+      if ((event as PointerEvent).pointerType !== 'mouse') return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+      try {
+        sessionStorage.setItem('logo_hover', String(Date.now()));
+      } catch (e) {
+        // Storage is blocked: the hover plays again on the next page
+      }
+    });
+  }
 
   // ── Scrolled state ────────────────────────────────────────────────────
   // A 1px marker 16px below the top of the page: once it leaves the viewport the page is scrolled.
