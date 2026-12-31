@@ -3,7 +3,7 @@
 // At rest it is neutral gray like favicon.svg (dark gray on light, light gray on dark).
 // When its link is hovered or focused, the sunset colors are "drawn" along the letters, left to right:
 // a thick pen stroke inside a mask goes down and up the V, then down the L and along its base.
-// With `scene`, two palms grow behind the V at the same time and a martini lands on the foot of the L.
+// With `scene`, a flamingo steps out from behind the V, a palm grows and a martini lands on the foot of the L.
 import source from './mark.svg?raw';
 
 // Pass a unique `id` when the mark appears more than once on a page: it names the gradients.
@@ -11,7 +11,7 @@ interface Props {
     id?: string;
     class?: string;
     title?: string;
-    /** Palms and a martini behind the letters on hover. They reach past the mark, so it needs free space around it. */
+    /** A flamingo, a palm and a martini behind the letters on hover. They reach past the mark, so it needs free space around it. */
     scene?: boolean;
 }
 
@@ -27,11 +27,7 @@ const path = source.match(/<path[^>]*\sd="([^"]+)"/)![1];
 const stops = [...source.matchAll(/<stop offset="([\d.]+)" stop-color="([^"]+)"/g)]
     .map(([, offset, color]) => ({offset, color}));
 
-// Palms: `at` is the crown; the trunk is drawn from the ground up to it. The fronds are shared.
-const PALMS = [
-    {name: 'tall', at: '62 -25', scale: 0.9, trunk: 'M66 80 Q68 20 62 -25'},
-    {name: 'short', at: '-11 6', scale: 0.95, trunk: 'M22 127 Q-4 70 -11 6'},
-];
+// The palm's leaves, drawn from its crown at 0,0
 const FRONDS = [
     'M0 0 Q-20 -8 -34 26 Q-15 7 0 0Z',
     'M0 0 Q-24 -24 -44 2 Q-20 -8 0 0Z',
@@ -59,16 +55,25 @@ const FRONDS = [
     </defs>
     {scene && (
         <g class="scene">
-            {PALMS.map((palm) => (
-                <g class={`palm ${palm.name}`}>
-                    <path class="trunk" d={palm.trunk} pathLength="1" fill="none" stroke-width="7"/>
-                    <g transform={`translate(${palm.at}) scale(${palm.scale})`}>
-                        <g class="crown">
-                            {FRONDS.map((d) => <path d={d}/>)}
-                        </g>
+            <g class="palm">
+                <path class="trunk" d="M66 80 Q68 20 62 -25" pathLength="1" fill="none" stroke-width="7"/>
+                <g transform="translate(62 -25) scale(0.9)">
+                    <g class="crown">
+                        {FRONDS.map((d) => <path d={d}/>)}
                     </g>
                 </g>
-            ))}
+            </g>
+            <!-- Origin: the foot it stands on -->
+            <g transform="translate(-6 126)">
+                <g class="flamingo">
+                    <path class="legs" d="M0 -60 V0 H-9 M8 -60 L20 -38 L2 -29" fill="none" stroke-width="5"
+                          stroke-linecap="round" stroke-linejoin="round"/>
+                    <path class="neck" d="M-18 -74 C-50 -82 -44 -108 -30 -116 C-16 -125 -20 -146 -35 -142" fill="none"
+                          stroke-width="10" stroke-linecap="round"/>
+                    <path class="body" d="M-26 -76 C-18 -98 10 -98 38 -70 C20 -50 -20 -50 -26 -76Z"/>
+                    <path class="beak" d="M-34 -148 Q-54 -144 -50 -125 Q-44 -134 -34 -136Z"/>
+                </g>
+            </g>
             <!-- Origin: the middle of the glass's foot, standing on the L -->
             <g transform="translate(178 90)">
                 <g class="martini">
@@ -105,6 +110,8 @@ const FRONDS = [
         logo-glass: #0091b3,
         logo-drink: #ff5fa8,
         logo-olive: #5f9e1f,
+        logo-flamingo: #f0604a,
+        logo-beak: #1c1c1c,
       ),
       dark: (
         logo-top: #f5f5f5,
@@ -113,6 +120,8 @@ const FRONDS = [
         logo-glass: #7be9ff,
         logo-drink: #ff5fa8,
         logo-olive: #b6f04a,
+        logo-flamingo: #ff8f7a,
+        logo-beak: #ffffff,
       ),
     ),
     overflow: visible,
@@ -139,18 +148,32 @@ const FRONDS = [
         stroke-dasharray: 1,
         stroke-dashoffset: 1,
         opacity: 0,
-        transition: string.unquote('stroke-dashoffset 0.4s #{$ease-out}, opacity 0.3s ease'),
+        transition: string.unquote('stroke-dashoffset 0.3s #{$ease-out}, opacity 0.3s ease'),
       ),
       '.crown': (
         fill: var(--logo-palm),
         opacity: 0,
         transform: string.unquote('translateY(30px) scale(0.2)'),
-        transition: string.unquote('transform 0.4s #{$ease-out}, opacity 0.25s ease'),
+        transition: string.unquote('transform 0.3s #{$ease-out}, opacity 0.25s ease'),
+      ),
+      '.flamingo': (
+        opacity: 0,
+        transform: string.unquote('translateX(50px) rotate(10deg) scale(0.7)'),
+        transition: string.unquote('transform 0.3s #{$ease-out}, opacity 0.2s ease'),
+      ),
+      '.legs, .neck': (
+        stroke: var(--logo-flamingo),
+      ),
+      '.body': (
+        fill: var(--logo-flamingo),
+      ),
+      '.beak': (
+        fill: var(--logo-beak),
       ),
       '.martini': (
         opacity: 0,
         transform: string.unquote('translateY(-24px) rotate(24deg) scale(0.6)'),
-        transition: string.unquote('transform 0.4s #{$ease-out}, opacity 0.25s ease'),
+        transition: string.unquote('transform 0.3s #{$ease-out}, opacity 0.25s ease'),
       ),
       '.glass, .pick': (
         stroke: var(--logo-glass),
@@ -174,42 +197,39 @@ const FRONDS = [
 
     .pen {
       stroke-dashoffset: 0;
-      transition: stroke-dashoffset 1.6s $ease-in-out;
+      transition: stroke-dashoffset 0.85s $ease-in-out;
     }
 
     .trunk {
       stroke-dashoffset: 0;
       opacity: 1;
-      transition: stroke-dashoffset 0.8s $ease-out 0.15s, opacity 0.15s ease 0.15s;
+      transition: stroke-dashoffset 0.4s $ease-out 0.15s, opacity 0.1s ease 0.15s;
     }
 
     .crown {
       opacity: 1;
       transform: none;
-      transition: transform 0.9s $ease-settle 0.35s, opacity 0.3s ease 0.35s;
+      transition: transform 0.5s $ease-settle 0.3s, opacity 0.15s ease 0.3s;
     }
 
-    // The second palm follows the first
-    .tall .trunk {
-      transition-delay: 0.35s;
-    }
-
-    .tall .crown {
-      transition-delay: 0.55s;
+    .flamingo {
+      opacity: 1;
+      transform: none;
+      transition: transform 0.55s $ease-settle 0.12s, opacity 0.15s ease 0.12s;
     }
 
     // Lands as the pen reaches the foot of the L
     .martini {
       opacity: 1;
       transform: rotate(6deg);
-      transition: transform 0.8s $ease-settle 1.05s, opacity 0.25s ease 1.05s;
+      transition: transform 0.45s $ease-settle 0.55s, opacity 0.15s ease 0.55s;
     }
   }
 
   // Reduced motion: the colors and the scene still switch, without the sweep and the movement
   @media (prefers-reduced-motion: reduce) {
     .mark,
-    .mark :is(.pen, .trunk, .crown, .martini) {
+    .mark :is(.pen, .trunk, .crown, .flamingo, .martini) {
       transition: none !important;
     }
 
