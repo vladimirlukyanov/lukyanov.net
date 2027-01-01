@@ -489,9 +489,8 @@ export type CategoryText = {
 const CATEGORY_TEXT: Record<Locale, Record<PageCategory, CategoryText>> = {
     en: {
         freelancing: {
-            title: 'My freelance years',
-            description: 'Working independently, and what it taught me besides writing software.',
-            intro: 'I’ve spent much of my professional life working independently. Freelancing taught me how to write software, but it also taught me how to listen, negotiate, take responsibility and occasionally say no. Some of those lessons took considerably longer to learn than others.',
+            title: 'Freelancing',
+            description: 'My first freelance job paid about five dollars. Years later, I was working with Fortune 500 teams. The hardest lesson came somewhere in between.',
         },
         'how-i-work': {
             title: 'How I work',
@@ -515,9 +514,8 @@ const CATEGORY_TEXT: Record<Locale, Record<PageCategory, CategoryText>> = {
     },
     de: {
         freelancing: {
-            title: 'Meine Jahre als Freelancer',
-            description: 'Selbstständig arbeiten und was ich dabei außer Programmieren gelernt habe.',
-            intro: 'Einen großen Teil meines Berufslebens habe ich selbstständig gearbeitet. Als Freelancer habe ich gelernt, Software zu schreiben, aber auch zuzuhören, zu verhandeln, Verantwortung zu übernehmen und gelegentlich Nein zu sagen. Manche dieser Lektionen haben deutlich länger gedauert als andere.',
+            title: 'Freelancing',
+            description: 'Mein erster Freelance-Job brachte ungefähr fünf Dollar ein. Jahre später arbeitete ich mit Fortune-500-Teams. Die schwerste Lektion kam irgendwo dazwischen.',
         },
         'how-i-work': {
             title: 'So arbeite ich',
@@ -541,9 +539,8 @@ const CATEGORY_TEXT: Record<Locale, Record<PageCategory, CategoryText>> = {
     },
     ru: {
         freelancing: {
-            title: 'Мои годы фриланса',
-            description: 'Самостоятельная работа и чему она меня научила, кроме программирования.',
-            intro: 'Значительную часть профессиональной жизни я работаю самостоятельно. Фриланс научил меня писать программы, а ещё слушать, договариваться, брать на себя ответственность и иногда говорить «нет». Некоторые из этих уроков дались мне заметно дольше других.',
+            title: 'Фриланс',
+            description: 'За первую работу на фрилансе я получил около пяти долларов. Годы спустя я работал с командами из Fortune 500. Самый трудный урок случился где-то между ними.',
         },
         'how-i-work': {
             title: 'Как я работаю',
