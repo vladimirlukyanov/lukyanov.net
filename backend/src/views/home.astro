@@ -1,6 +1,7 @@
 ---
 // Homepage in one language. Routes: pages/index.astro (English), pages/[locale]/index.astro
 import LayoutIndex from '~/layouts/index.astro';
+import Video from '~/components/homepage/video/index.astro';
 import Hero from '~/components/homepage/hero/index.astro';
 import Statement from '~/components/homepage/statement/index.astro';
 import Intro from '~/components/homepage/intro/index.astro';
@@ -16,15 +17,16 @@ interface Props {
 const {locale} = Astro.props;
 const posts = await get_posts(locale);
 
-// The newest featured post leads the page, else the newest post
+// The newest featured post leads the stories, else the newest post
 const featured = posts.find((post) => post.data.featured) ?? posts[0];
 const latest = posts.filter((post) => post !== featured).slice(0, 6);
 ---
 
 <LayoutIndex locale={locale}>
-    {featured && <Hero post={featured} locale={locale}/>}
+    <Video locale={locale}/>
     <Statement parts={statement(locale)} locale={locale}/>
     <Intro locale={locale}/>
+    {featured && <Hero post={featured} locale={locale}/>}
     <Stories posts={latest} locale={locale}/>
     {SHOW_ABOUT && <About locale={locale}/>}
 </LayoutIndex>

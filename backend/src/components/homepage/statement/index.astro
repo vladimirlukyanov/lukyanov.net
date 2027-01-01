@@ -18,12 +18,18 @@ interface Props {
 const {parts, locale} = Astro.props;
 const posts = await get_posts(locale);
 
+// 'cloud infrastructure' → 'cloud ' + 'infrastructure': the last word stays with the image
+const split = (keyword: string) => {
+    const at = keyword.lastIndexOf(' ') + 1;
+    return {start: keyword.slice(0, at), end: keyword.slice(at)};
+};
+
 const items = parts.map((part) => {
     if (typeof part === 'string') return part;
-    if ('section' in part) return {keyword: part.keyword, href: section_url(locale, part.section), image: work_image};
+    if ('section' in part) return {...split(part.keyword), href: section_url(locale, part.section), image: work_image};
     const post = posts.find((entry) => post_slug(entry) === part.post);
     // A post that was renamed or removed: keep the word, drop the link
-    return post ? {keyword: part.keyword, href: post_url(post), image: post.data.image?.url} : part.keyword;
+    return post ? {...split(part.keyword), href: post_url(post), image: post.data.image?.url} : part.keyword;
 });
 ---
 
@@ -31,7 +37,7 @@ const items = parts.map((part) => {
     <div class="container xl">
         <p class="text">
             {items.map((part) => typeof part === 'string' ? part : (
-                <a href={part.href} class="keyword"><strong>{part.keyword}</strong>{part.image && <span class="chip"><Picture src={part.image} alt="" formats={['avif', 'webp']} widths={[96, 192]} sizes="96px"/></span>}</a>
+                <a href={part.href} class="keyword">{part.start && <strong>{part.start}</strong>}<span class="end"><strong>{part.end}</strong>{part.image && <span class="chip"><Picture src={part.image} alt="" formats={['avif', 'webp']} widths={[96, 192]} sizes="96px"/></span>}</span></a>
             ))}
         </p>
     </div>
@@ -44,10 +50,11 @@ const items = parts.map((part) => {
 
   $statement: (
     padding-inline: var(--padding-inline),
-    padding-top: 4rem,
+    // Close to the video or image above; the line height adds a little more
+    padding-top: 1.5rem,
     _responsive: (
       md: (
-        padding-top: 6rem,
+        padding-top: 2.5rem,
       ),
     ),
     _subclasses: (
@@ -60,9 +67,17 @@ const items = parts.map((part) => {
         color: var(--ink-muted),
         text-wrap: pretty,
       ),
-      // Keyword + its image never wrap apart
-      '.keyword': (
+      // The image never wraps apart from the last word
+      '.end': (
         white-space: nowrap,
+      ),
+      // The whole keyword stays on one line, except on phones, where a long one is wider than the screen
+      '.keyword': (
+        _responsive: (
+          md: (
+            white-space: nowrap,
+          ),
+        ),
         color: var(--ink),
         text-decoration: none,
         _subclasses: (

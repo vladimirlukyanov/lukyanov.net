@@ -1,10 +1,14 @@
-# lukyanov.net: Astro
+# lukyanov.net: Astro + imgproxy
 #
 #   make watch   → docker compose up               (dev server on http://localhost:4329)
 #   make html    → docker compose run astro build  (site → frontend/)
 #   make sync    → build, then upload the site to lukyanov.net
 #
-# PORT overrides the host port, e.g. when another site already uses 4329.
+# imgproxy reads the original images from backend/src and backend/public.
+# In dev the browser loads them from http://localhost:8092; in build Astro saves
+# every size to frontend/_astro/images/, which `make sync` uploads with the site.
+#
+# PORT and IMGPROXY_PORT override the host ports, e.g. when another site already uses them.
 name: lukyanov
 
 services:
@@ -13,13 +17,44 @@ services:
       context: .
       dockerfile: .config/docker/watch.Dockerfile
     image: lukyanov
-    command: sh -c "npm i -f --no-audit --no-fund && npm run dev"
+    # astro-kompressor is copied into node_modules (backend/.npmrc), and npm keeps an old copy
+    # while the version is unchanged: drop it so `npm i` takes the latest build
+    command: sh -c "rm -rf node_modules/@nulllogic/astro-kompressor && npm i -f --no-audit --no-fund && npm run dev"
+    depends_on:
+      imgproxy:
+        condition: service_healthy
     environment:
       ASTRO_TELEMETRY_DISABLED: 1
       INDEXNOW_KEY: ${INDEXNOW_KEY:-}
+      IMGPROXY_URL: http://imgproxy:8080
+      IMGPROXY_PUBLIC_URL: http://localhost:${IMGPROXY_PORT:-8092}
     volumes:
       - ./backend:/app
       - ./frontend:/app/dist
       - ${SCSSLEON_DIR:-../scssleon}/scss:/app/src/styles/scss
+      # astro-kompressor, installed from file:../../astro-kompressor (= /astro-kompressor here)
+      - ${KOMPRESSOR_DIR:-../astro-kompressor}:/astro-kompressor:ro
     ports:
       - 127.0.0.1:${PORT:-4329}:4321
+
+  imgproxy:
+    image: ghcr.io/imgproxy/imgproxy:v4
+    environment:
+      # Only local files; URLs are unsigned, so the port is bound to localhost only
+      IMGPROXY_LOCAL_FILESYSTEM_ROOT: /images
+      IMGPROXY_ALLOWED_SOURCES: local://
+      IMGPROXY_TIMEOUT: 60
+      IMGPROXY_QUALITY: 80
+      IMGPROXY_STRIP_METADATA: true
+      # Dev only: let the browser cache resized images
+      IMGPROXY_TTL: 31536000
+    volumes:
+      - ./backend/src:/images/src:ro
+      - ./backend/public:/images/public:ro
+    ports:
+      - 127.0.0.1:${IMGPROXY_PORT:-8092}:8080
+    healthcheck:
+      test: ["CMD", "imgproxy", "health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10

@@ -51,6 +51,9 @@ const UI = {
         'privacy-policy': 'Privacy',
         'terms-of-use': 'Terms of use',
         new_tab: 'opens in a new tab',
+        video_play: 'Play video',
+        video_pause: 'Pause video',
+        video_alt: 'A man with a backpack walks along a track across a green mountain meadow, toward peaks in the clouds',
     },
     de: {
         site_title: 'Vladimir Lukyanov',
@@ -91,6 +94,9 @@ const UI = {
         'privacy-policy': 'Datenschutz',
         'terms-of-use': 'Nutzungsbedingungen',
         new_tab: 'öffnet in einem neuen Tab',
+        video_play: 'Video abspielen',
+        video_pause: 'Video anhalten',
+        video_alt: 'Ein Mann mit Rucksack geht auf einem Feldweg über eine grüne Bergwiese, auf wolkenverhangene Gipfel zu',
     },
     ru: {
         site_title: 'Владимир Лукьянов',
@@ -131,6 +137,9 @@ const UI = {
         'privacy-policy': 'Конфиденциальность',
         'terms-of-use': 'Условия использования',
         new_tab: 'откроется в новой вкладке',
+        video_play: 'Включить видео',
+        video_pause: 'Остановить видео',
+        video_alt: 'Мужчина с рюкзаком идёт по дороге через зелёный горный луг к вершинам в облаках',
     },
 } satisfies Record<Locale, Record<string, string>>;
 
@@ -226,6 +235,8 @@ const SECTION_SLUGS: Record<Section, string> = {work: 'work', meet: 'meet-vladim
 export type SectionText = {
     /** Search results and link previews, also the short text in the menu */
     description: string;
+    /** What the image at the top shows, for screen readers */
+    image_alt?: string;
     statement: StatementPart[];
     stories_title: string;
     /** Link to the page in the menu */
@@ -243,6 +254,7 @@ const SECTION_TEXT: Record<Locale, Record<Section, SectionText>> = {
                 ', and I take notes on ', {keyword: 'open source', post: 'notes-from-open-source'}, ' along the way.',
             ],
             stories_title: 'Latest from my work',
+            image_alt: 'Collage: a man in a patterned tracksuit looks up, surrounded by formulas, a wireframe torus, a microchip, mountains and cactus flowers',
             explore: 'Explore work',
         },
         meet: {
@@ -277,6 +289,7 @@ const SECTION_TEXT: Record<Locale, Record<Section, SectionText>> = {
                 ' und schreibe nebenbei Notizen über ', {keyword: 'Open Source', post: 'notes-from-open-source'}, '.',
             ],
             stories_title: 'Neues aus meiner Arbeit',
+            image_alt: 'Collage: Ein Mann in gemusterter Trainingsjacke blickt nach oben, umgeben von Formeln, einem Drahtgitter-Torus, einem Mikrochip, Bergen und Kaktusblüten',
             explore: 'Arbeit entdecken',
         },
         meet: {
@@ -311,6 +324,7 @@ const SECTION_TEXT: Record<Locale, Record<Section, SectionText>> = {
                 ' и по ходу дела пишу заметки об ', {keyword: 'open source', post: 'notes-from-open-source'}, '.',
             ],
             stories_title: 'Новое о работе',
+            image_alt: 'Коллаж: мужчина в узорчатой спортивной куртке смотрит вверх, вокруг формулы, каркасный тор, микрочип, горы и цветы кактуса',
             explore: 'Всё о работе',
         },
         meet: {

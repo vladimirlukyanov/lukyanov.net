@@ -310,18 +310,22 @@ const languages = LOCALE_CODES.map((code) => ({
       ),
       '.left': (
         grid-column: 1,
-        padding-inline: 0.875rem,
+        align-items: stretch,
       ),
+      // Fills the whole panel, so all of it is the link and starts the logo's hover
       '.brand': (
         display: inline-flex,
         align-items: baseline,
+        padding-inline: 0.875rem,
+        border-radius: inherit,
         gap: 0.5rem,
         text-decoration: none,
         _subclasses: (
           '.logo': (
             align-self: center,
-            width: 2.25rem,
-            height: auto,
+            // A whole, even number of pixels (26), so the top and bottom edges stay sharp on 1x screens
+            width: auto,
+            height: 1.625rem,
             margin-right: 0.25rem,
           ),
           '.name': (

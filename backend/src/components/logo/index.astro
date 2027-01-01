@@ -3,6 +3,8 @@
 // At rest it is neutral gray like favicon.svg (dark gray on light, light gray on dark).
 // When its link is hovered or focused, the sunset colors are "drawn" along the letters, left to right:
 // a thick pen stroke inside a mask goes down and up the V, then down the L and along its base.
+// A second mask takes the gray away behind the same pen: gray letters left under the colored ones
+// shine through at the edges and look like a thin border.
 // With `scene`, a small flamingo steps out from under the V, a palm grows and a martini lands on the foot of the L.
 import source from './mark.svg?raw';
 
@@ -19,6 +21,7 @@ const {id = 'vl-mark', class: className, title, scene = false} = Astro.props;
 const neutral = `${id}-neutral`;
 const sunset = `${id}-sunset`;
 const pen = `${id}-pen`;
+const rest = `${id}-rest`;
 
 // Centerline of the letters (V down, V up, L down, L right), in the mark's coordinates.
 // At 52 units wide it covers every part of the shape; checked against mark.svg.
@@ -50,6 +53,11 @@ const FRONDS = [
         </linearGradient>
         <mask id={pen} maskUnits="userSpaceOnUse" x="-40" y="-40" width="260" height="210">
             <path class="pen" d={PEN_PATH} pathLength="1" fill="none" stroke="#fff" stroke-width="52"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+        </mask>
+        <mask id={rest} maskUnits="userSpaceOnUse" x="-40" y="-40" width="260" height="210">
+            <path d="M-40 -40H220V170H-40Z" fill="#fff"/>
+            <path class="pen" d={PEN_PATH} pathLength="1" fill="none" stroke="#000" stroke-width="52"
                   stroke-linecap="round" stroke-linejoin="round"/>
         </mask>
     </defs>
@@ -86,7 +94,7 @@ const FRONDS = [
             </g>
         </g>
     )}
-    <path class="base" fill={`url(#${neutral})`} d={path}/>
+    <path class="base" fill={`url(#${neutral})`} d={path} mask={`url(#${rest})`}/>
     <path class="color" fill={`url(#${sunset})`} d={path} mask={`url(#${pen})`}/>
 </svg>
 
@@ -124,8 +132,9 @@ const FRONDS = [
         logo-beak: #ffffff,
       ),
     ),
+    // The mark itself does not scale or move: Safari draws a moving element blurred
+    // and sharpens it with a visible jump when the movement ends.
     overflow: visible,
-    transition: string.unquote('transform 0.85s cubic-bezier(0.33, 1, 0.68, 1)'),
     _subclasses: (
       '.top': (
         stop-color: var(--logo-top),
@@ -194,8 +203,6 @@ const FRONDS = [
   :global(:is(a:hover, a.hovered)) .mark,
   :global(a:focus-visible) .mark,
   .mark:hover {
-    transform: translateY(-1px) scale(1.04);
-
     .pen {
       stroke-dashoffset: 0;
       transition: stroke-dashoffset 0.85s $ease-in-out;
@@ -232,12 +239,6 @@ const FRONDS = [
     .mark,
     .mark :is(.pen, .trunk, .crown, .flamingo, .martini) {
       transition: none !important;
-    }
-
-    :global(:is(a:hover, a.hovered)) .mark,
-    :global(a:focus-visible) .mark,
-    .mark:hover {
-      transform: none;
     }
   }
 </style>
