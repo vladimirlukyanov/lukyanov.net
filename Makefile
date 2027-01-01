@@ -32,12 +32,12 @@ watch:
 html :
 	docker compose run --rm -e INDEXNOW_KEY="--blank--" astro sh -c "$(BUILD)"
 
-# Homepage video: every size and format from one original (.config/video/convert.sh)
-#   make video SRC=~/Downloads/original.mp4
+# Homepage video: every size and format from one original (.config/video/convert.sh, settings in NAME.sh)
+#   make video NAME=journey SRC=$HOME/Downloads/original.mp4
 video :
-	docker run --rm -v "$(abspath $(SRC))":/src:ro -v ${CURRENT_DIR}/backend/src/assets/video:/out \
-		-v ${CURRENT_DIR}/.config/video/convert.sh:/convert.sh:ro \
-		alpine:latest sh -c "apk add -q --no-cache ffmpeg && sh /convert.sh"
+	docker run --rm -v "$(abspath $(SRC))":/src:ro -v ${CURRENT_DIR}/backend/src/assets/video/$(NAME):/out \
+		-v ${CURRENT_DIR}/.config/video:/config:ro -e NAME=$(NAME) \
+		alpine:latest sh -c "apk add -q --no-cache ffmpeg && sh /config/convert.sh"
 
 AWS := docker run --rm -v ~/.aws:/root/.aws -v ${CURRENT_DIR}/frontend:/dist:ro public.ecr.aws/aws-cli/aws-cli:latest
 

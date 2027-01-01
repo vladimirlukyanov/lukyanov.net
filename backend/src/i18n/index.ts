@@ -53,7 +53,7 @@ const UI = {
         new_tab: 'opens in a new tab',
         video_play: 'Play video',
         video_pause: 'Pause video',
-        video_alt: 'A man with a backpack walks along a track across a green mountain meadow, toward peaks in the clouds',
+        video_alt: 'A man in a blue tracksuit: first alone in an abandoned factory, then walking through green mountains with a laptop and working at a wooden table in a valley',
     },
     de: {
         site_title: 'Vladimir Lukyanov',
@@ -96,7 +96,7 @@ const UI = {
         new_tab: 'öffnet in einem neuen Tab',
         video_play: 'Video abspielen',
         video_pause: 'Video anhalten',
-        video_alt: 'Ein Mann mit Rucksack geht auf einem Feldweg über eine grüne Bergwiese, auf wolkenverhangene Gipfel zu',
+        video_alt: 'Ein Mann im blauen Trainingsanzug: erst allein in einer verlassenen Fabrik, dann mit Laptop unterwegs in grünen Bergen und bei der Arbeit an einem Holztisch im Tal',
     },
     ru: {
         site_title: 'Владимир Лукьянов',
@@ -139,7 +139,7 @@ const UI = {
         new_tab: 'откроется в новой вкладке',
         video_play: 'Включить видео',
         video_pause: 'Остановить видео',
-        video_alt: 'Мужчина с рюкзаком идёт по дороге через зелёный горный луг к вершинам в облаках',
+        video_alt: 'Мужчина в синем спортивном костюме: сначала один на заброшенном заводе, потом идёт с ноутбуком по зелёным горам и работает за деревянным столом в долине',
     },
 } satisfies Record<Locale, Record<string, string>>;
 
