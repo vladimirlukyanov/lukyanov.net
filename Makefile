@@ -48,7 +48,9 @@ sync :
 	docker compose run --rm astro sh -c "$(BUILD)"
 	@echo "[1/2 Uploading website to lukyanov.net]"
 	$(AWS) s3 sync /dist/_astro s3://lukyanov.net/_astro --size-only --no-progress --exclude "*.DS_Store" --cache-control "max-age=${CACHE_CONTROL}"
-	$(AWS) s3 sync /dist s3://lukyanov.net --no-progress --exclude "_astro/*" --exclude "*.DS_Store"
+	$(AWS) s3 sync /dist s3://lukyanov.net --no-progress --exclude "_astro/*" --exclude "llms.txt" --exclude "*.DS_Store"
+	@# S3 guesses text/plain without a charset, and browsers then garble Cyrillic and umlauts
+	$(AWS) s3 cp /dist/llms.txt s3://lukyanov.net/llms.txt --no-progress --content-type "text/plain; charset=utf-8"
 	@echo "[2/2 Refreshing the CloudFront cache]"
 	@dist=${CLOUDFRONT_ID}; \
 		id=$$($(AWS) cloudfront create-invalidation --distribution-id $$dist --paths '/*' --query Invalidation.Id --output text) && \
