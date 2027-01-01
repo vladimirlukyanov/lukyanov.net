@@ -245,6 +245,7 @@ const SECTION_TEXT: Record<Locale, Record<Section, SectionText>> = {
                 ' to think out loud.',
             ],
             stories_title: 'Latest about me',
+            image_alt: 'Collage: portrait of Vladimir in front of an orange sun, with misty mountains, a quail on a stack of old books, a compass, a bee and a small orange tree',
             explore: 'Meet Vladimir',
         },
         books: {
@@ -280,6 +281,7 @@ const SECTION_TEXT: Record<Locale, Record<Section, SectionText>> = {
                 ', um laut zu denken.',
             ],
             stories_title: 'Neues über mich',
+            image_alt: 'Collage: Porträt von Vladimir vor einer orangefarbenen Sonne, dazu Berge im Nebel, eine Wachtel auf einem Stapel alter Bücher, ein Kompass, eine Biene und ein Orangenbäumchen',
             explore: 'Vladimir kennenlernen',
         },
         books: {
@@ -314,6 +316,7 @@ const SECTION_TEXT: Record<Locale, Record<Section, SectionText>> = {
                 ' и ', {keyword: 'снова пишу', post: 'why-im-writing-again'}, ', чтобы размышлять вслух.',
             ],
             stories_title: 'Новое обо мне',
+            image_alt: 'Коллаж: портрет Владимира на фоне оранжевого солнца, вокруг горы в тумане, перепел на стопке старых книг, компас, пчела и апельсиновое деревце',
             explore: 'Познакомиться',
         },
         books: {
