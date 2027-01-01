@@ -1,7 +1,7 @@
 ---
 // The VL mark, inline so it needs no extra request. The shape and the sunset colors come from ./mark.svg.
 // At rest it is neutral gray like favicon.svg (dark gray on light, light gray on dark).
-// When its link is hovered or focused, the sunset colors are "drawn" along the letters, left to right:
+// With a mouse, when its link is hovered or focused, the sunset colors are "drawn" along the letters, left to right:
 // a thick pen stroke inside a mask goes down and up the V, then down the L and along its base.
 // A second mask takes the gray away behind the same pen: gray letters left under the colored ones
 // shine through at the edges and look like a thin border.
@@ -200,37 +200,41 @@ const FRONDS = [
 
   // Hovering or keyboard-focusing the link around the mark (header, footer), or the mark itself.
   // .hovered: the header's logo was clicked and the next page has loaded (see components/header)
-  :global(:is(a:hover, a.hovered)) .mark,
-  :global(a:focus-visible) .mark,
-  .mark:hover {
-    .pen {
-      stroke-dashoffset: 0;
-      transition: stroke-dashoffset 0.85s $ease-in-out;
-    }
+  // Only with a mouse or trackpad: touch screens keep :hover after a tap, so the logo got stuck half-way
+  // or colored. There it stays still, and the browser's own tap highlight answers the tap.
+  @media (hover: hover) and (pointer: fine) {
+    :global(:is(a:hover, a.hovered)) .mark,
+    :global(a:focus-visible) .mark,
+    .mark:hover {
+      .pen {
+        stroke-dashoffset: 0;
+        transition: stroke-dashoffset 0.85s $ease-in-out;
+      }
 
-    .trunk {
-      stroke-dashoffset: 0;
-      opacity: 1;
-      transition: stroke-dashoffset 0.4s $ease-out 0.15s, opacity 0.1s ease 0.15s;
-    }
+      .trunk {
+        stroke-dashoffset: 0;
+        opacity: 1;
+        transition: stroke-dashoffset 0.4s $ease-out 0.15s, opacity 0.1s ease 0.15s;
+      }
 
-    .crown {
-      opacity: 1;
-      transform: none;
-      transition: transform 0.5s $ease-settle 0.3s, opacity 0.15s ease 0.3s;
-    }
+      .crown {
+        opacity: 1;
+        transform: none;
+        transition: transform 0.5s $ease-settle 0.3s, opacity 0.15s ease 0.3s;
+      }
 
-    .flamingo {
-      opacity: 1;
-      transform: none;
-      transition: transform 0.55s $ease-settle 0.12s, opacity 0.15s ease 0.12s;
-    }
+      .flamingo {
+        opacity: 1;
+        transform: none;
+        transition: transform 0.55s $ease-settle 0.12s, opacity 0.15s ease 0.12s;
+      }
 
-    // Lands as the pen reaches the foot of the L
-    .martini {
-      opacity: 1;
-      transform: rotate(6deg);
-      transition: transform 0.45s $ease-settle 0.55s, opacity 0.15s ease 0.55s;
+      // Lands as the pen reaches the foot of the L
+      .martini {
+        opacity: 1;
+        transform: rotate(6deg);
+        transition: transform 0.45s $ease-settle 0.55s, opacity 0.15s ease 0.55s;
+      }
     }
   }
 
