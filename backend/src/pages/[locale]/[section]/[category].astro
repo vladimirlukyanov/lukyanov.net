@@ -1,15 +1,14 @@
 ---
 import CategoryView from '~/views/category.astro';
-import {get_category_pages, section_slug, LOCALE_CODES, DEFAULT_LOCALE} from '~/i18n';
+import {CATEGORY_PAGES, section_slug, LOCALE_CODES, DEFAULT_LOCALE} from '~/i18n';
 
-// Translated category pages: /de/meet-vladimir/career/
-export async function getStaticPaths() {
-    const locales = LOCALE_CODES.filter((locale) => locale !== DEFAULT_LOCALE);
-    return (await Promise.all(locales.map(async (locale) =>
-        (await get_category_pages(locale)).map(({section, category}) => ({
+// Translated category pages: /de/meet-vladimir/freelancing/
+export function getStaticPaths() {
+    return LOCALE_CODES.filter((locale) => locale !== DEFAULT_LOCALE).flatMap((locale) =>
+        CATEGORY_PAGES.map(({section, category}) => ({
             params: {locale, section: section_slug(section), category},
             props: {locale, section, category},
-        }))))).flat();
+        })));
 }
 ---
 

@@ -48,6 +48,8 @@ const UI = {
         about_text: 'I maintain open-source projects such as SCSSLEON, mentor developers, and write about what I learn along the way. When I’m offline, I’m probably trying a new programming language, hiking, or reading an obscure sci-fi novel.',
         portrait_alt: 'Vladimir Lukyanov',
         nav_footer: 'Footer',
+        more_about_me: 'More about me',
+        no_stories_yet: 'The first stories are on their way.',
         social: 'Elsewhere',
         contact: 'Contact me',
         rights: 'All rights reserved.',
@@ -91,6 +93,8 @@ const UI = {
         about_text: 'Ich pflege Open-Source-Projekte wie SCSSLEON, begleite andere Entwickler als Mentor und schreibe über das, was ich dabei lerne. Offline probiere ich meist eine neue Programmiersprache aus, gehe wandern oder lese einen obskuren Science-Fiction-Roman.',
         portrait_alt: 'Vladimir Lukyanov',
         nav_footer: 'Fußzeile',
+        more_about_me: 'Mehr über mich',
+        no_stories_yet: 'Die ersten Beiträge sind unterwegs.',
         social: 'Anderswo',
         contact: 'Kontakt',
         rights: 'Alle Rechte vorbehalten.',
@@ -134,6 +138,8 @@ const UI = {
         about_text: 'Я поддерживаю open-source-проекты, например SCSSLEON, помогаю разработчикам как ментор и пишу о том, чему учусь по ходу. Вне работы я, скорее всего, пробую новый язык программирования, хожу в походы или читаю малоизвестный научно-фантастический роман.',
         portrait_alt: 'Владимир Лукьянов',
         nav_footer: 'Подвал сайта',
+        more_about_me: 'Ещё обо мне',
+        no_stories_yet: 'Первые статьи скоро появятся.',
         social: 'Я в сети',
         contact: 'Связаться со мной',
         rights: 'Все права защищены.',
@@ -249,7 +255,13 @@ export const contact_text = (locale: Locale): ContactText => CONTACT_TEXT[locale
 // Plain text, plus keywords: dark, bold links. A keyword links to a topic page
 // or to a post, and a post brings its own cover as the small image.
 
-export type StatementPart = string | {keyword: string; section: Section} | {keyword: string; post: string};
+// The images of the other keywords are in components/homepage/statement (IMAGES).
+
+export type StatementPart =
+    | string
+    | {keyword: string; section: Section; image?: 'projects'}
+    | {keyword: string; category: PageCategory}
+    | {keyword: string; post: string};
 
 const STATEMENT: Record<Locale, StatementPart[]> = {
     en: [
@@ -298,12 +310,14 @@ const SECTION_TEXT: Record<Locale, Record<Section, SectionText>> = {
             explore: 'Explore work',
         },
         meet: {
-            description: 'Who I am, and what more than a decade of building software has taught me.',
+            description: 'My story, how I work, where technology is headed, my experiments and the things that inspire me.',
             statement: [
-                'I’m Vladimir, a software engineer. I’ve been building systems for more than a decade, with a few ',
-                {keyword: 'lessons', post: 'lessons-from-a-decade-of-software'},
-                ' to show for it, and now I’m ', {keyword: 'writing again', post: 'why-im-writing-again'},
-                ' to think out loud.',
+                'I’m Vladimir, an independent software engineer. Get to know ', {keyword: 'my story', category: 'freelancing'},
+                ', explore the ', {keyword: 'projects I’ve built', section: 'work', image: 'projects'},
+                ', and discover ', {keyword: 'how I work', category: 'how-i-work'},
+                '. I also write about ', {keyword: 'where technology is headed', category: 'technology'},
+                ', document ', {keyword: 'my experiments', category: 'experiments'},
+                ', and collect ', {keyword: 'things that inspire me', category: 'things-i-love'}, '.',
             ],
             stories_title: 'Latest about me',
             image_alt: 'Collage: portrait of Vladimir in front of an orange sun, with misty mountains, a quail on a stack of old books, a compass, a bee and a small orange tree',
@@ -334,12 +348,14 @@ const SECTION_TEXT: Record<Locale, Record<Section, SectionText>> = {
             explore: 'Arbeit entdecken',
         },
         meet: {
-            description: 'Wer ich bin und was mich mehr als zehn Jahre Softwareentwicklung gelehrt haben.',
+            description: 'Meine Geschichte, wie ich arbeite, wohin sich Technologie entwickelt, meine Experimente und was mich inspiriert.',
             statement: [
-                'Ich bin Vladimir, Softwareentwickler. Seit über zehn Jahren baue ich Systeme, habe daraus einige ',
-                {keyword: 'Lehren', post: 'lessons-from-a-decade-of-software'},
-                ' gezogen und ', {keyword: 'schreibe jetzt wieder', post: 'why-im-writing-again'},
-                ', um laut zu denken.',
+                'Ich bin Vladimir, selbstständiger Softwareentwickler. Lerne ', {keyword: 'meine Geschichte', category: 'freelancing'},
+                ' kennen, entdecke ', {keyword: 'meine Projekte', section: 'work', image: 'projects'},
+                ' und erfahre, ', {keyword: 'wie ich arbeite', category: 'how-i-work'},
+                '. Ich schreibe auch darüber, ', {keyword: 'wohin sich Technologie entwickelt', category: 'technology'},
+                ', halte ', {keyword: 'meine Experimente', category: 'experiments'},
+                ' fest und sammle ', {keyword: 'Dinge, die mich inspirieren', category: 'things-i-love'}, '.',
             ],
             stories_title: 'Neues über mich',
             image_alt: 'Collage: Porträt von Vladimir vor einer orangefarbenen Sonne, dazu Berge im Nebel, eine Wachtel auf einem Stapel alter Bücher, ein Kompass, eine Biene und ein Orangenbäumchen',
@@ -370,11 +386,14 @@ const SECTION_TEXT: Record<Locale, Record<Section, SectionText>> = {
             explore: 'Всё о работе',
         },
         meet: {
-            description: 'Кто я и чему меня научили больше десяти лет разработки.',
+            description: 'Моя история, как я работаю, куда движутся технологии, мои эксперименты и то, что меня вдохновляет.',
             statement: [
-                'Я Владимир, инженер-программист. Больше десяти лет строю системы, вынес из этого несколько ',
-                {keyword: 'уроков', post: 'lessons-from-a-decade-of-software'},
-                ' и ', {keyword: 'снова пишу', post: 'why-im-writing-again'}, ', чтобы размышлять вслух.',
+                'Я Владимир, независимый инженер-программист. Здесь можно узнать ', {keyword: 'мою историю', category: 'freelancing'},
+                ', посмотреть ', {keyword: 'мои проекты', section: 'work', image: 'projects'},
+                ' и понять, ', {keyword: 'как я работаю', category: 'how-i-work'},
+                '. Ещё я пишу о том, ', {keyword: 'куда движутся технологии', category: 'technology'},
+                ', описываю ', {keyword: 'свои эксперименты', category: 'experiments'},
+                ' и собираю ', {keyword: 'то, что меня вдохновляет', category: 'things-i-love'}, '.',
             ],
             stories_title: 'Новое обо мне',
             image_alt: 'Коллаж: портрет Владимира на фоне оранжевого солнца, вокруг горы в тумане, перепел на стопке старых книг, компас, пчела и апельсиновое деревце',
@@ -407,12 +426,13 @@ export const section_url = (locale: Locale, section: Section): string => locale_
 export const section_alternates = (section: Section): Record<Locale, string> =>
     Object.fromEntries(LOCALE_CODES.map((locale) => [locale, section_url(locale, section)])) as Record<Locale, string>;
 
-/** Posts of a topic page, newest first. */
+/** Posts of a topic page, newest first: the ones with the topic, and the ones in its categories. */
 export const get_section_posts = async (locale: Locale, section: Section): Promise<Post[]> =>
-    (await get_posts(locale)).filter((post) => post.data.topics.includes(section));
+    (await get_posts(locale)).filter((post) =>
+        post.data.topics.includes(section) || (SECTION_CATEGORIES[section] as readonly Category[]).includes(post.data.category));
 
 // ── Categories ──────────────────────────────────────────────────────────
-// A post has one category. Some categories have a page under a topic page: /meet-vladimir/career/
+// A post has one category. Some categories have a page under a topic page: /meet-vladimir/freelancing/
 // (SECTION_CATEGORIES in consts.ts).
 
 const CATEGORY_LABELS: Record<Locale, Record<Category, string>> = {
@@ -423,6 +443,11 @@ const CATEGORY_LABELS: Record<Locale, Record<Category, string>> = {
         career: 'Career',
         personal: 'Personal',
         books: 'Books',
+        freelancing: 'Freelance years',
+        'how-i-work': 'How I work',
+        technology: 'Technology',
+        experiments: 'Experiments',
+        'things-i-love': 'Things I love',
     },
     de: {
         development: 'Entwicklung',
@@ -431,6 +456,11 @@ const CATEGORY_LABELS: Record<Locale, Record<Category, string>> = {
         career: 'Karriere',
         personal: 'Persönliches',
         books: 'Bücher',
+        freelancing: 'Freelance-Jahre',
+        'how-i-work': 'So arbeite ich',
+        technology: 'Technologie',
+        experiments: 'Experimente',
+        'things-i-love': 'Was ich liebe',
     },
     ru: {
         development: 'Разработка',
@@ -439,30 +469,112 @@ const CATEGORY_LABELS: Record<Locale, Record<Category, string>> = {
         career: 'Карьера',
         personal: 'Личное',
         books: 'Книги',
+        freelancing: 'Годы фриланса',
+        'how-i-work': 'Как я работаю',
+        technology: 'Технологии',
+        experiments: 'Эксперименты',
+        'things-i-love': 'Что я люблю',
     },
 };
 
-/** One sentence under the title of a category page, also its description for search engines */
-const CATEGORY_TEXT: Record<Locale, Record<PageCategory, string>> = {
+export type CategoryText = {
+    /** The title of the page. Menus and posts show the shorter name from CATEGORY_LABELS */
+    title: string;
+    /** Search results and link previews */
+    description: string;
+    /** The text under the title */
+    intro: string;
+};
+
+const CATEGORY_TEXT: Record<Locale, Record<PageCategory, CategoryText>> = {
     en: {
-        career: 'What more than ten years of building software have taught me.',
-        personal: 'Notes about me, and why I write.',
+        freelancing: {
+            title: 'My freelance years',
+            description: 'Working independently, and what it taught me besides writing software.',
+            intro: 'I’ve spent much of my professional life working independently. Freelancing taught me how to write software, but it also taught me how to listen, negotiate, take responsibility and occasionally say no. Some of those lessons took considerably longer to learn than others.',
+        },
+        'how-i-work': {
+            title: 'How I work',
+            description: 'How I approach a project, from the first question to the right solution.',
+            intro: 'When someone asks me to build something, I want to understand what they’re trying to achieve. Sometimes the answer is a new application. Sometimes it’s a small change to an existing one. Finding the right solution is the part of software engineering I enjoy most.',
+        },
+        technology: {
+            title: 'My thoughts on technology',
+            description: 'Where technology is headed, from AI to the web.',
+            intro: 'Software keeps changing, and so do the questions around it. This is where I write about where technology is headed, from AI to the web.',
+        },
+        experiments: {
+            title: 'My experiments',
+            description: 'Experiments, prototypes and occasional failures that come out of following my curiosity.',
+            intro: 'Some of my projects begin with a client request. Others begin with a question I can’t quite leave alone. This is where I keep the experiments, prototypes and occasional failures that come out of following my curiosity.',
+        },
+        'things-i-love': {
+            title: 'Things I love',
+            description: 'A growing collection of favorites, old and new, and why they matter to me.',
+            intro: 'Some things stay with us for years. A game we played growing up, a film we keep returning to, a piece of software that feels just right. This is my growing collection of favorites, old and new, with a few words about why they matter to me.',
+        },
     },
     de: {
-        career: 'Was mich mehr als zehn Jahre Softwareentwicklung gelehrt haben.',
-        personal: 'Notizen über mich und darüber, warum ich schreibe.',
+        freelancing: {
+            title: 'Meine Jahre als Freelancer',
+            description: 'Selbstständig arbeiten und was ich dabei außer Programmieren gelernt habe.',
+            intro: 'Einen großen Teil meines Berufslebens habe ich selbstständig gearbeitet. Als Freelancer habe ich gelernt, Software zu schreiben, aber auch zuzuhören, zu verhandeln, Verantwortung zu übernehmen und gelegentlich Nein zu sagen. Manche dieser Lektionen haben deutlich länger gedauert als andere.',
+        },
+        'how-i-work': {
+            title: 'So arbeite ich',
+            description: 'Wie ich an ein Projekt herangehe, von der ersten Frage bis zur passenden Lösung.',
+            intro: 'Wenn mich jemand bittet, etwas zu bauen, möchte ich verstehen, was damit erreicht werden soll. Manchmal ist die Antwort eine neue Anwendung. Manchmal ist es eine kleine Änderung an einer bestehenden. Die richtige Lösung zu finden, macht mir an der Softwareentwicklung am meisten Freude.',
+        },
+        technology: {
+            title: 'Meine Gedanken zur Technologie',
+            description: 'Wohin sich Technologie entwickelt, von KI bis zum Web.',
+            intro: 'Software verändert sich ständig, und mit ihr die Fragen, die sie aufwirft. Hier schreibe ich darüber, wohin sich Technologie entwickelt, von KI bis zum Web.',
+        },
+        experiments: {
+            title: 'Meine Experimente',
+            description: 'Experimente, Prototypen und gelegentliche Fehlschläge, die aus meiner Neugier entstehen.',
+            intro: 'Manche meiner Projekte beginnen mit einem Kundenauftrag. Andere beginnen mit einer Frage, die mich nicht loslässt. Hier sammle ich die Experimente, Prototypen und gelegentlichen Fehlschläge, die entstehen, wenn ich meiner Neugier folge.',
+        },
+        'things-i-love': {
+            title: 'Was ich liebe',
+            description: 'Eine wachsende Sammlung von Lieblingsdingen, alten und neuen, und warum sie mir wichtig sind.',
+            intro: 'Manches begleitet uns über Jahre. Ein Spiel aus der Kindheit, ein Film, zu dem wir immer wieder zurückkehren, eine Software, die sich genau richtig anfühlt. Das ist meine wachsende Sammlung von Lieblingsdingen, alten und neuen, mit ein paar Worten dazu, warum sie mir wichtig sind.',
+        },
     },
     ru: {
-        career: 'Чему меня научили больше десяти лет разработки.',
-        personal: 'Заметки обо мне и о том, почему я пишу.',
+        freelancing: {
+            title: 'Мои годы фриланса',
+            description: 'Самостоятельная работа и чему она меня научила, кроме программирования.',
+            intro: 'Значительную часть профессиональной жизни я работаю самостоятельно. Фриланс научил меня писать программы, а ещё слушать, договариваться, брать на себя ответственность и иногда говорить «нет». Некоторые из этих уроков дались мне заметно дольше других.',
+        },
+        'how-i-work': {
+            title: 'Как я работаю',
+            description: 'Как я подхожу к проекту: от первого вопроса до подходящего решения.',
+            intro: 'Когда меня просят что-то создать, я хочу понять, чего человек пытается добиться. Иногда ответом становится новое приложение. Иногда это небольшое изменение в уже существующем. Поиск правильного решения нравится мне в разработке больше всего.',
+        },
+        technology: {
+            title: 'Мои мысли о технологиях',
+            description: 'Куда движутся технологии: от ИИ до веба.',
+            intro: 'Программы постоянно меняются, а вместе с ними и вопросы вокруг них. Здесь я пишу о том, куда движутся технологии: от ИИ до веба.',
+        },
+        experiments: {
+            title: 'Мои эксперименты',
+            description: 'Эксперименты, прототипы и случайные неудачи, которые рождаются из любопытства.',
+            intro: 'Одни мои проекты начинаются с запроса клиента. Другие начинаются с вопроса, который не даёт мне покоя. Здесь я собираю эксперименты, прототипы и случайные неудачи, которые появляются, когда я следую за своим любопытством.',
+        },
+        'things-i-love': {
+            title: 'Что я люблю',
+            description: 'Растущая коллекция любимых вещей, старых и новых, и почему они для меня важны.',
+            intro: 'Некоторые вещи остаются с нами на годы. Игра из детства, фильм, к которому мы возвращаемся снова и снова, программа, в которой всё на своём месте. Это моя растущая коллекция любимых вещей, старых и новых, и несколько слов о том, почему они для меня важны.',
+        },
     },
 };
 
 export const category_label = (locale: Locale, category: Category): string => CATEGORY_LABELS[locale][category];
 
-export const category_text = (locale: Locale, category: PageCategory): string => CATEGORY_TEXT[locale][category];
+export const category_text = (locale: Locale, category: PageCategory): CategoryText => CATEGORY_TEXT[locale][category];
 
-/** ('de', 'meet', 'career') → /de/meet-vladimir/career/ */
+/** ('de', 'meet', 'freelancing') → /de/meet-vladimir/freelancing/ */
 export const category_url = (locale: Locale, section: Section, category: PageCategory): string =>
     locale_url(locale, `${section_slug(section)}/${category}`);
 
@@ -470,23 +582,13 @@ export const category_url = (locale: Locale, section: Section, category: PageCat
 export const get_category_posts = async (locale: Locale, category: Category): Promise<Post[]> =>
     (await get_posts(locale)).filter((post) => post.data.category === category);
 
-/** The category pages of a topic page, in menu order. Without the ones that have no posts yet. */
-export async function get_section_categories(locale: Locale, section: Section): Promise<PageCategory[]> {
-    const used = new Set<Category>((await get_posts(locale)).map((post) => post.data.category));
-    return SECTION_CATEGORIES[section].filter((category) => used.has(category));
-}
+/** Every category page, for getStaticPaths. */
+export const CATEGORY_PAGES: {section: Section; category: PageCategory}[] =
+    SECTIONS.flatMap((section) => SECTION_CATEGORIES[section].map((category) => ({section, category})));
 
-/** Every category page of a language, for getStaticPaths. */
-export const get_category_pages = async (locale: Locale): Promise<{section: Section; category: PageCategory}[]> =>
-    (await Promise.all(SECTIONS.map(async (section) =>
-        (await get_section_categories(locale, section)).map((category) => ({section, category}))))).flat();
-
-/** Locale → URL of a category page, in the languages that have it. */
-export async function get_category_alternates(section: Section, category: PageCategory): Promise<Partial<Record<Locale, string>>> {
-    const found = await Promise.all(LOCALE_CODES.map(async (locale) =>
-        (await get_section_categories(locale, section)).includes(category) ? [[locale, category_url(locale, section, category)]] : []));
-    return Object.fromEntries(found.flat());
-}
+/** Locale → URL of a category page in every language. */
+export const category_alternates = (section: Section, category: PageCategory): Record<Locale, string> =>
+    Object.fromEntries(LOCALE_CODES.map((locale) => [locale, category_url(locale, section, category)])) as Record<Locale, string>;
 
 // ── Homepage intro ─────────────────────────────────────────────────────
 // A paragraph in dark text with quieter asides (note), pastel highlighted links (pill)

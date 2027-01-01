@@ -9,12 +9,12 @@ import Logo from '~/components/logo/index.astro';
 import Cover, {type CoverImages} from '~/components/megamenu/cover.astro';
 import MegaMenu from '~/components/megamenu/index.astro';
 import Search from '~/components/search/index.astro';
-import type {Section} from '~/consts';
+import {SECTION_CATEGORIES, type Section} from '~/consts';
 import menu_meet_light from '~/assets/menu-meet-light.jpg';
 import menu_meet_dark from '~/assets/menu-meet-dark.jpg';
 import {
     LOCALES, LOCALE_CODES, DEFAULT_LOCALE,
-    category_label, category_url, get_section_categories, get_section_posts, locale_url, main_nav, section_text, t, type Locale,
+    category_label, category_url, get_section_posts, locale_url, main_nav, section_text, t, type Locale,
 } from '~/i18n';
 
 interface Props {
@@ -39,7 +39,7 @@ const nav = await Promise.all(main_nav(locale).map(async (item) => ({
     ...section_text(locale, item.section),
     posts: (await get_section_posts(locale, item.section)).slice(0, 3),
     images: MENU_IMAGES[item.section],
-    links: (await get_section_categories(locale, item.section)).map((category) => {
+    links: SECTION_CATEGORIES[item.section].map((category) => {
         const href = category_url(locale, item.section, category);
         return {label: category_label(locale, category), href, current: current(href)};
     }),

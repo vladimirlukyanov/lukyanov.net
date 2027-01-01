@@ -1,7 +1,7 @@
 import type {APIRoute} from 'astro';
 import {CONTACT_SLUG, SECTIONS, SOCIAL_LINKS} from '~/consts';
 import {
-    category_label, category_text, category_url, contact_text, get_category_pages, get_legal_pages, get_posts, legal_slug, locale_url, post_url, section_label, section_text, section_url, t,
+    category_text, category_url, contact_text, CATEGORY_PAGES, get_legal_pages, get_posts, legal_slug, locale_url, post_url, section_label, section_text, section_url, t,
     DEFAULT_LOCALE, LOCALE_CODES, LOCALES,
 } from '~/i18n';
 
@@ -20,7 +20,6 @@ export const GET: APIRoute = async () => {
     const locale = DEFAULT_LOCALE;
     const ui = t(locale);
     const posts = (await get_posts(locale)).filter((post) => !post.body?.includes(PLACEHOLDER));
-    const categories = await get_category_pages(locale);
     const legal = await get_legal_pages(locale);
 
     const body = [
@@ -30,9 +29,9 @@ export const GET: APIRoute = async () => {
             link('Home', url(locale_url(locale)), ui.site_title_suffix),
             ...SECTIONS.map((name) =>
                 link(section_label(locale, name), url(section_url(locale, name)), section_text(locale, name).description)),
-            ...categories.map(({section: name, category}) =>
-                link(`${section_label(locale, name)}: ${category_label(locale, category)}`,
-                    url(category_url(locale, name, category)), category_text(locale, category))),
+            ...CATEGORY_PAGES.map(({section: name, category}) =>
+                link(`${section_label(locale, name)}: ${category_text(locale, category).title}`,
+                    url(category_url(locale, name, category)), category_text(locale, category).description)),
             link(ui.contact, url(locale_url(locale, CONTACT_SLUG)), contact_text(locale).description),
         ]),
         section(ui.nav_stories, posts.map((post) => link(post.data.title, url(post_url(post)), post.data.description))),

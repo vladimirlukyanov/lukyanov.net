@@ -1,11 +1,11 @@
 ---
-// The posts of one category, under its topic page: /meet-vladimir/career/
+// One category under its topic page, /meet-vladimir/freelancing/: an introduction, its posts, links to the other ones.
 // Routes: pages/[section]/[category].astro (English), pages/[locale]/[section]/[category].astro
 import LayoutIndex from '~/layouts/index.astro';
 import Stories from '~/components/homepage/stories/index.astro';
-import type {PageCategory, Section} from '~/consts';
+import {SECTION_CATEGORIES, type PageCategory, type Section} from '~/consts';
 import {
-    category_label, category_text, get_category_alternates, get_category_posts, section_label, section_url, t, type Locale,
+    category_alternates, category_text, category_url, get_category_posts, section_label, section_url, t, type Locale,
 } from '~/i18n';
 
 interface Props {
@@ -16,22 +16,35 @@ interface Props {
 
 const {section, category, locale} = Astro.props;
 const ui = t(locale);
-const title = category_label(locale, category);
 const parent = section_label(locale, section);
-const description = category_text(locale, category);
+const {title, description, intro} = category_text(locale, category);
 const posts = await get_category_posts(locale, category);
+const others = SECTION_CATEGORIES[section].filter((other) => other !== category);
 ---
 
-<LayoutIndex locale={locale} alternates={await get_category_alternates(section, category)}
+<LayoutIndex locale={locale} alternates={category_alternates(section, category)}
              title={`${title} | ${parent} | ${ui.site_title}`} description={description}>
     <div class="category">
         <div class="container xl">
             <a href={section_url(locale, section)} class="parent label">{parent}</a>
             <h1 class="title serif">{title}</h1>
-            <p class="lead serif">{description}</p>
+            <p class="lead serif">{intro}</p>
+            {posts.length === 0 && <p class="empty">{ui.no_stories_yet}</p>}
         </div>
     </div>
     <Stories posts={posts} locale={locale} title={ui.nav_stories}/>
+    {others.length > 0 && (
+        <nav class="others" aria-labelledby="others-title">
+            <div class="container xl">
+                <h2 class="heading label" id="others-title">{ui.more_about_me}</h2>
+                <ul class="list">
+                    {others.map((other) => (
+                        <li><a href={category_url(locale, section, other)} class="link serif">{category_text(locale, other).title}</a></li>
+                    ))}
+                </ul>
+            </div>
+        </nav>
+    )}
 </LayoutIndex>
 
 <style lang="scss">
@@ -67,8 +80,51 @@ const posts = await get_category_posts(locale, category);
         line-height: 1.55,
         color: var(--ink-muted),
       ),
+      '.empty': (
+        margin: 1.5rem 0 0 0,
+        color: var(--ink-muted),
+      ),
+    ),
+  );
+
+  $others: (
+    padding-inline: var(--padding-inline),
+    padding-block: 4rem 5rem,
+    _subclasses: (
+      '.heading': (
+        display: block,
+        margin: 0,
+        padding-top: 1.25rem,
+        border-top: string.unquote('1px solid var(--xii-rule)'),
+      ),
+      '.list': (
+        display: grid,
+        gap: 0.75rem 2.5rem,
+        margin: 1.25rem 0 0 0,
+        padding: 0,
+        list-style: none,
+        _responsive: (
+          md: (
+            grid-template-columns: repeat(2, 1fr),
+          ),
+        ),
+      ),
+      '.link': (
+        display: inline-block,
+        padding-block: 0.25rem,
+        font-size: clamp(1.375rem, 1.2rem + 0.7vw, 1.75rem),
+        font-weight: 700,
+        line-height: 1.25,
+        text-decoration: none,
+        _subclasses: (
+          '&:hover': (
+            color: var(--accent),
+          ),
+        ),
+      ),
     ),
   );
 
   @include app.generate-component($category, '.category', app.$config, app.$theme);
+  @include app.generate-component($others, '.others', app.$config, app.$theme);
 </style>

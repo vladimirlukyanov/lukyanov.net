@@ -17,15 +17,18 @@ export type Section = typeof SECTIONS[number];
 
 // Every post has one category (`category` in its frontmatter), with the same key in every language.
 // The names are in src/i18n (CATEGORY_LABELS).
-export const CATEGORIES = ['development', 'infrastructure', 'open-source', 'career', 'personal', 'books'] as const;
+export const CATEGORIES = [
+    'development', 'infrastructure', 'open-source', 'career', 'personal', 'books',
+    'freelancing', 'how-i-work', 'technology', 'experiments', 'things-i-love',
+] as const;
 export type Category = typeof CATEGORIES[number];
 
-// Categories with a page of their own under a topic page, e.g. /meet-vladimir/career/, in menu order.
-// They are the links in that topic's dropdown. A category without posts has no page and no link,
-// so a new one can be added here before its first post. Each one needs a text in src/i18n (CATEGORY_TEXT).
+// Categories with a page of their own under a topic page, e.g. /meet-vladimir/freelancing/, in menu order.
+// They are the links in that topic's dropdown, and their posts are listed on the topic page too.
+// The key is also the URL. Each one needs a text in src/i18n (CATEGORY_TEXT).
 export const SECTION_CATEGORIES = {
     work: [],
-    meet: ['career', 'personal'],
+    meet: ['freelancing', 'how-i-work', 'technology', 'experiments', 'things-i-love'],
     books: [],
 } as const satisfies Record<Section, readonly Category[]>;
 export type PageCategory = typeof SECTION_CATEGORIES[Section][number];

@@ -4,16 +4,31 @@
 // The text lives in src/i18n (statement, section_text).
 // The keyword link is written on one line on purpose: whitespace inside it
 // would show as a gap after the image.
+import type {ImageMetadata} from 'astro';
 import {Picture} from 'astro:assets';
 // Placeholder for keywords that link to a topic page: replace the file to change the image.
 // Keywords that link to a post show the cover of that post.
 import work_image from '~/assets/statement-work.jpg';
-import {get_posts, post_slug, post_url, section_url, type Locale, type StatementPart} from '~/i18n';
+// Details of hero-work.jpg and hero-meet.jpg
+import projects from '~/assets/statement/projects.jpg';
+import freelancing from '~/assets/statement/freelancing.jpg';
+import how_i_work from '~/assets/statement/how-i-work.jpg';
+import technology from '~/assets/statement/technology.jpg';
+import experiments from '~/assets/statement/experiments.jpg';
+import things_i_love from '~/assets/statement/things-i-love.jpg';
+import {SECTIONS, SECTION_CATEGORIES, type PageCategory} from '~/consts';
+import {category_url, get_posts, post_slug, post_url, section_url, type Locale, type StatementPart} from '~/i18n';
 
 interface Props {
     parts: StatementPart[];
     locale: Locale;
 }
+
+const IMAGES: Record<PageCategory | 'projects', ImageMetadata> = {
+    projects, freelancing, technology, experiments,
+    'how-i-work': how_i_work,
+    'things-i-love': things_i_love,
+};
 
 const {parts, locale} = Astro.props;
 const posts = await get_posts(locale);
@@ -26,7 +41,11 @@ const split = (keyword: string) => {
 
 const items = parts.map((part) => {
     if (typeof part === 'string') return part;
-    if ('section' in part) return {...split(part.keyword), href: section_url(locale, part.section), image: work_image};
+    if ('section' in part) return {...split(part.keyword), href: section_url(locale, part.section), image: part.image ? IMAGES[part.image] : work_image};
+    if ('category' in part) {
+        const section = SECTIONS.find((name) => (SECTION_CATEGORIES[name] as readonly PageCategory[]).includes(part.category))!;
+        return {...split(part.keyword), href: category_url(locale, section, part.category), image: IMAGES[part.category]};
+    }
     const post = posts.find((entry) => post_slug(entry) === part.post);
     // A post that was renamed or removed: keep the word, drop the link
     return post ? {...split(part.keyword), href: post_url(post), image: post.data.image?.url} : part.keyword;
@@ -71,13 +90,8 @@ const items = parts.map((part) => {
       '.end': (
         white-space: nowrap,
       ),
-      // The whole keyword stays on one line, except on phones, where a long one is wider than the screen
+      // A long keyword may wrap: kept whole, several of them in one text leave ragged, half-empty lines
       '.keyword': (
-        _responsive: (
-          md: (
-            white-space: nowrap,
-          ),
-        ),
         color: var(--ink),
         text-decoration: none,
         _subclasses: (
