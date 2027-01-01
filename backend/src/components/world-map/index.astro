@@ -1,0 +1,50 @@
+---
+// World map with one country marked, drawn in the page: nothing is loaded from a map service.
+// Outlines: data/world.json, simplified from the public-domain world.geo.json (Natural Earth projection).
+import world from '~/data/world.json';
+
+interface Props {
+    /** ISO code, e.g. 'TR' */
+    country: string;
+    /** What the map shows, for screen readers */
+    label: string;
+}
+
+const {country, label} = Astro.props;
+const countries: Record<string, {d: string; x: number; y: number}> = world.countries;
+const marked = countries[country];
+if (!marked) throw new Error(`world-map: no country "${country}" in data/world.json`);
+const land = Object.entries(countries).filter(([code]) => code !== country).map(([, {d}]) => d).join('');
+---
+
+<svg class="world-map" viewBox={`0 0 ${world.width} ${world.height}`} role="img" aria-label={label}>
+    <path class="land" d={land}/>
+    <path class="marked" d={marked.d}/>
+    <circle class="ring" cx={marked.x} cy={marked.y} r="26"/>
+</svg>
+
+<style lang="scss">
+  @use "~/styles/app.scss" as app;
+
+  $world-map: (
+    display: block,
+    width: 100%,
+    height: auto,
+    _subclasses: (
+      '.land': (
+        fill: var(--ink),
+        opacity: 0.16,
+      ),
+      '.marked': (
+        fill: var(--accent),
+      ),
+      '.ring': (
+        fill: none,
+        stroke: var(--accent),
+        stroke-width: 4,
+      ),
+    ),
+  );
+
+  @include app.generate-component($world-map, '.world-map', app.$config, app.$theme);
+</style>

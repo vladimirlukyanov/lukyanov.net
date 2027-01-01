@@ -7,8 +7,23 @@ export const SOCIAL_LINKS = [
     {title: 'Instagram', url: 'https://www.instagram.com/lukyanov.vladimir/', icon: 'instagram'},
 ] as const;
 
-// First on the Contact page when set, e.g. 'hello@example.com'
-export const CONTACT_EMAIL = '';
+// First on the Contact page, also on the legal pages
+export const CONTACT_EMAIL = 'vladimir@lukyanov.net';
+
+// Where Vladimir is now: the country marked on the Contact page map, as an ISO code ('TR', 'DE', 'PT').
+// The name comes out in each language on its own. Only the country, no city.
+export const CURRENT_COUNTRY = 'TR';
+
+// Who offers the paid work, for the legal notice on the Contact page. Turkey (regulation under Law 5651, Art. 5)
+// and Germany (§ 5 DDG) ask for these. Until all three are filled in, the notice shows only in the local
+// preview, with the gaps marked, and never in a build.
+export const BUSINESS: {address: readonly string[]; tax_id: string; phone: string} = {
+    // Street and number, then postcode and city. The country is added in the page's language.
+    address: [],
+    tax_id: '',
+    // With the country code: '+90 …'
+    phone: '',
+};
 
 // Topic pages in the main menu, in menu order. Their text lives in src/i18n (SECTION_TEXT).
 // A post is listed on a page when its frontmatter has the page in `topics`.

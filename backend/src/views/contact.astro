@@ -1,9 +1,10 @@
 ---
-// "Contact me" in one language: the ways to reach Vladimir, from consts.ts.
+// "Contact me" in one language: the ways to reach Vladimir, where he is now, and the legal notice, from consts.ts.
 // Routes: pages/contact.astro (English), pages/[locale]/contact.astro
 import LayoutIndex from '~/layouts/index.astro';
-import {CONTACT_EMAIL, CONTACT_SLUG, SOCIAL_LINKS} from '~/consts';
-import {contact_text, locale_url, page_alternates, t, type Locale} from '~/i18n';
+import WorldMap from '~/components/world-map/index.astro';
+import {BUSINESS, CONTACT_EMAIL, CONTACT_SLUG, CURRENT_COUNTRY, SOCIAL_LINKS} from '~/consts';
+import {contact_text, current_country, locale_url, page_alternates, t, type Locale} from '~/i18n';
 
 interface Props {
     locale: Locale;
@@ -12,6 +13,11 @@ interface Props {
 const {locale} = Astro.props;
 const ui = t(locale);
 const text = contact_text(locale);
+
+const location = `${text.location}: ${current_country(locale)}`;
+
+const {address, tax_id, phone} = BUSINESS;
+const show_notice = import.meta.env.DEV || Boolean(address.length && tax_id && phone);
 
 const ways = [
     ...(CONTACT_EMAIL ? [{title: text.email, name: CONTACT_EMAIL, note: text.email_note, href: `mailto:${CONTACT_EMAIL}`, external: false}] : []),
@@ -45,6 +51,26 @@ const ways = [
                     </li>
                 ))}
             </ul>
+            <figure class="location">
+                <WorldMap country={CURRENT_COUNTRY} label={location}/>
+                <figcaption class="note">{location}</figcaption>
+            </figure>
+            {show_notice && (
+                <section class="way" id="legal-notice">
+                    <h2 class="name">{text.notice}</h2>
+                    <div>
+                        <p class="detail">
+                            {text.name}<br/>
+                            {address.length ? address.map((line) => <>{line}<br/></>) : <>{text.address}: <mark>{text.missing}</mark><br/></>}
+                            {text.country}
+                        </p>
+                        <p class="detail">{text.email}: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></p>
+                        <p class="detail">{text.phone}: {phone || <mark>{text.missing}</mark>}</p>
+                        <p class="detail">{text.tax_id}: {tax_id || <mark>{text.missing}</mark>}</p>
+                        <p class="detail">{text.hosting}: Amazon Web Services (AWS), <a href="https://aws.amazon.com/">aws.amazon.com</a></p>
+                    </div>
+                </section>
+            )}
             <p class="privacy">{text.privacy} <a href={locale_url(locale, 'privacy-policy')}>{ui['privacy-policy']}</a></p>
         </div>
     </div>
@@ -113,6 +139,21 @@ const ways = [
         margin: 0.35rem 0 0 0,
         line-height: 1.5,
         color: var(--ink-muted),
+      ),
+      '.location': (
+        margin: 0,
+        padding-block: 1.5rem,
+        border-top: string.unquote('1px solid var(--xii-rule)'),
+      ),
+      '.detail': (
+        margin: 0 0 0.35rem 0,
+        line-height: 1.75rem,
+        overflow-wrap: anywhere,
+        _subclasses: (
+          'a': (
+            color: var(--accent),
+          ),
+        ),
       ),
       '.privacy': (
         margin: 0,

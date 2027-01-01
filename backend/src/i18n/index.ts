@@ -7,7 +7,7 @@
 // To add a language: add it to LOCALES (./locales.ts) and to UI below.
 import {getCollection, getEntry, type CollectionEntry} from 'astro:content';
 import {
-    SECTIONS, SECTION_CATEGORIES, SOCIAL_LINKS,
+    CURRENT_COUNTRY, SECTIONS, SECTION_CATEGORIES, SOCIAL_LINKS,
     type Category, type LegalSlug, type PageCategory, type Section,
 } from '~/consts';
 import {LOCALES, DEFAULT_LOCALE, LOCALE_CODES, type Locale} from './locales';
@@ -217,7 +217,7 @@ export const page_alternates = (slug: string): Record<Locale, string> =>
 // ── Contact me ─────────────────────────────────────────────────────────
 
 /** The notes next to each link are keyed by its `icon` in SOCIAL_LINKS */
-type ContactText = Record<'description' | 'lead' | 'email' | 'email_note' | 'privacy' | typeof SOCIAL_LINKS[number]['icon'], string>;
+type ContactText = Record<'description' | 'lead' | 'email' | 'email_note' | 'privacy' | 'location' | 'notice' | 'name' | 'country' | 'address' | 'phone' | 'tax_id' | 'hosting' | 'missing' | typeof SOCIAL_LINKS[number]['icon'], string>;
 
 const CONTACT_TEXT: Record<Locale, ContactText> = {
     en: {
@@ -228,6 +228,15 @@ const CONTACT_TEXT: Record<Locale, ContactText> = {
         instagram: 'Send me a message, also about privacy or the terms of use.',
         github: 'For my open-source projects: open an issue in the project it’s about.',
         privacy: 'What happens to your message:',
+        location: 'Current location',
+        notice: 'Legal notice',
+        name: 'Vladimir Lukyanov',
+        country: 'Turkey',
+        address: 'Address',
+        phone: 'Phone',
+        tax_id: 'Tax number',
+        hosting: 'Hosting',
+        missing: 'missing, needed before this section can go live',
     },
     de: {
         description: 'So erreichst du Vladimir Lukyanov.',
@@ -237,6 +246,15 @@ const CONTACT_TEXT: Record<Locale, ContactText> = {
         instagram: 'Schick mir eine Nachricht, auch zu Datenschutz oder Nutzungsbedingungen.',
         github: 'Für meine Open-Source-Projekte: Öffne ein Issue im jeweiligen Projekt.',
         privacy: 'Was mit deiner Nachricht passiert:',
+        location: 'Aktueller Standort',
+        notice: 'Impressum',
+        name: 'Vladimir Lukyanov',
+        country: 'Türkei',
+        address: 'Anschrift',
+        phone: 'Telefon',
+        tax_id: 'Steuernummer',
+        hosting: 'Hosting',
+        missing: 'fehlt, nötig vor der Veröffentlichung dieses Abschnitts',
     },
     ru: {
         description: 'Как связаться с Владимиром Лукьяновым.',
@@ -246,10 +264,23 @@ const CONTACT_TEXT: Record<Locale, ContactText> = {
         instagram: 'Напишите мне сообщение, в том числе о конфиденциальности или условиях использования.',
         github: 'Для моих open-source-проектов: создайте issue в нужном проекте.',
         privacy: 'Что происходит с вашим сообщением:',
+        location: 'Сейчас я здесь',
+        notice: 'Сведения о владельце сайта',
+        name: 'Владимир Лукьянов (Vladimir Lukyanov)',
+        country: 'Турция',
+        address: 'Адрес',
+        phone: 'Телефон',
+        tax_id: 'Налоговый номер',
+        hosting: 'Хостинг',
+        missing: 'не указано, нужно до публикации этого раздела',
     },
 };
 
 export const contact_text = (locale: Locale): ContactText => CONTACT_TEXT[locale];
+
+/** Name of CURRENT_COUNTRY. English keeps "Turkey", where the built-in list says "Türkiye". */
+export const current_country = (locale: Locale): string =>
+    locale === 'en' && CURRENT_COUNTRY === 'TR' ? 'Turkey' : new Intl.DisplayNames(locale, {type: 'region'}).of(CURRENT_COUNTRY) ?? CURRENT_COUNTRY;
 
 // ── Statements ─────────────────────────────────────────────────────────
 // Plain text, plus keywords: dark, bold links. A keyword links to a topic page
