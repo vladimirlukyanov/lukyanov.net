@@ -81,8 +81,12 @@ const cropped = image && image_phone && {
   // Big image with the headline on a dark gradient at the bottom-left,
   // in white for both themes.
   $hero: (
-    // Starts at the top of the page, under the fixed header
-    padding-inline: var(--padding-inline),
+    // Starts at the top of the page, under the fixed header; edge to edge on phones
+    _responsive: (
+      sm: (
+        padding-inline: var(--padding-inline),
+      ),
+    ),
     _subclasses: (
       // Further down the page
       '&.inside': (
@@ -97,13 +101,13 @@ const cropped = image && image_phone && {
         position: relative,
         display: grid,
         overflow: hidden,
-        border-radius: 0.25rem,
         color: oklch(1 0 0),
         background: oklch(0.2 0.02 230),
         aspect-ratio: string.unquote('4 / 5'),
         text-decoration: none,
         _responsive: (
           sm: (
+            border-radius: 0.25rem,
             aspect-ratio: string.unquote('4 / 3'),
           ),
           md: (
@@ -158,8 +162,12 @@ const cropped = image && image_phone && {
         position: relative,
         align-self: end,
         max-width: 46rem,
-        padding: 1.5rem,
+        // On phones in line with the text below the image
+        padding: string.unquote('1.5rem var(--xii-padding-inline)'),
         _responsive: (
+          sm: (
+            padding: 1.5rem,
+          ),
           md: (
             padding: 3rem,
           ),
