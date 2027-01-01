@@ -39,6 +39,5 @@ export type LegalSlug = typeof LEGAL_SLUGS[number];
 
 export const CONTACT_SLUG = 'contact';
 
-// "About me" on the homepage, hidden for now. true brings back the section
-// and the "work with me" line in the intro that links to it.
+// "About me" on the homepage, hidden for now. true brings back the section.
 export const SHOW_ABOUT: boolean = false;
