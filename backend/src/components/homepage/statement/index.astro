@@ -1,6 +1,12 @@
 ---
-// A large statement in muted text, as wide as the container; the keywords are dark, bold links.
+// A large statement in muted text, as wide as the container; the keywords are dark, bold links,
+// each followed by a small inline image.
 // The text lives in src/i18n (statement).
+// The keyword link is written on one line on purpose: whitespace inside it
+// would show as a gap after the image.
+import {Picture} from 'astro:assets';
+// Placeholder: replace the file to change the image
+import work_image from '~/assets/statement-work.jpg';
 import {statement, type Locale} from '~/i18n';
 
 interface Props {
@@ -14,13 +20,15 @@ const {locale} = Astro.props;
     <div class="container xl">
         <p class="text">
             {statement(locale).map((part) => typeof part === 'string' ? part : (
-                <a href={part.href} class="keyword"><strong>{part.keyword}</strong></a>
+                <a href={part.href} class="keyword"><strong>{part.keyword}</strong><span class="chip"><Picture src={work_image} alt="" formats={['avif', 'webp']} widths={[96, 192]} sizes="96px"/></span></a>
             ))}
         </p>
     </div>
 </section>
 
 <style lang="scss">
+  @use "sass:string";
+
   @use "~/styles/app.scss" as app;
 
   $statement: (
@@ -41,7 +49,9 @@ const {locale} = Astro.props;
         color: var(--ink-muted),
         text-wrap: pretty,
       ),
+      // Keyword + its image never wrap apart
       '.keyword': (
+        white-space: nowrap,
         color: var(--ink),
         text-decoration: none,
         _subclasses: (
@@ -54,6 +64,26 @@ const {locale} = Astro.props;
           ),
           '&:hover strong, &:focus-visible strong': (
             text-decoration-color: currentColor,
+          ),
+        ),
+      ),
+      // Image chip: about the height of a capital letter plus descender, centered on the line
+      '.chip': (
+        display: inline-block,
+        width: 1.75em,
+        height: 1.1em,
+        margin-left: 0.3em,
+        overflow: hidden,
+        vertical-align: -0.2em,
+        border-radius: 0.18em,
+        background: var(--paper-alt),
+        box-shadow: string.unquote('0 0 0 1px var(--xii-rule)'),
+        _subclasses: (
+          ':global(img)': (
+            display: block,
+            width: 100%,
+            height: 100%,
+            object-fit: cover,
           ),
         ),
       ),
