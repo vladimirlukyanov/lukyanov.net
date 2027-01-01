@@ -1,0 +1,74 @@
+---
+// Privacy Policy or Terms of Use in one language. The text lives in content/legal.
+// Routes: pages/[slug].astro (English), pages/[locale]/[slug].astro
+import {render} from 'astro:content';
+import LayoutIndex from '~/layouts/index.astro';
+import {format_date, legal_alternates, legal_locale, legal_slug, t, type LegalPage} from '~/i18n';
+
+interface Props {
+    page: LegalPage;
+}
+
+const {page} = Astro.props;
+const locale = legal_locale(page);
+const ui = t(locale);
+const {title, description, updated_date} = page.data;
+const {Content} = await render(page);
+---
+
+<LayoutIndex locale={locale} alternates={legal_alternates(legal_slug(page))} title={`${title} | ${ui.site_title}`}
+             description={description}>
+    <article class="legal">
+        <header class="intro">
+            <h1 class="title serif">{title}</h1>
+            <p class="meta">{ui.updated} <time datetime={updated_date.toISOString()}>{format_date(updated_date, locale)}</time></p>
+        </header>
+        <div class="content serif">
+            <Content/>
+        </div>
+    </article>
+</LayoutIndex>
+
+<style lang="scss">
+  @use "sass:string";
+
+  @use "~/styles/app.scss" as app;
+
+  $legal: (
+    padding-inline: var(--padding-inline),
+    // Room for the fixed header
+    padding-block: string.unquote('calc(var(--xii-header-offset) + 3rem) 5rem'),
+    _subclasses: (
+      '.intro, .content': (
+        max-width: 44rem,
+        margin-inline: auto,
+      ),
+      '.intro': (
+        margin-bottom: 2.5rem,
+      ),
+      '.title': (
+        margin: 0 0 1rem 0,
+        font-size: clamp(2.25rem, 1.6rem + 2.6vw, 3.75rem),
+        font-weight: 700,
+        line-height: 1.08,
+        letter-spacing: -0.015em,
+        text-wrap: balance,
+      ),
+      '.meta': (
+        margin: 0,
+        font-size: 0.875rem,
+        color: var(--ink-muted),
+      ),
+      '.content': (
+        font-size: 1.1875rem,
+        _subclasses: (
+          ':global(a)': (
+            color: var(--accent),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  @include app.generate-component($legal, '.legal', app.$config, app.$theme);
+</style>

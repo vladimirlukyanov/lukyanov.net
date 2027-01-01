@@ -15,6 +15,10 @@ export const CONTACT_EMAIL = '';
 export const SECTIONS = ['work', 'meet', 'books'] as const;
 export type Section = typeof SECTIONS[number];
 
+// Legal pages, linked in the footer. Their text lives in src/content/legal/<slug>.
+export const LEGAL_SLUGS = ['privacy-policy', 'terms-of-use'] as const;
+export type LegalSlug = typeof LEGAL_SLUGS[number];
+
 // "About me" on the homepage, hidden for now. true brings back the section
 // and the "work with me" line in the intro that links to it.
 export const SHOW_ABOUT: boolean = false;

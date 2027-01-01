@@ -23,4 +23,14 @@ const blog = defineCollection({
     }),
 });
 
-export const collections = {blog};
+// Privacy Policy and Terms of Use: legal/<slug>/<locale>.mdx, every page in every language
+const legal = defineCollection({
+    loader: glob({base: './src/content/legal', pattern: '**/*.mdx'}),
+    schema: z.object({
+        title: z.string(),
+        description: z.string(),
+        updated_date: z.date(),
+    }),
+});
+
+export const collections = {blog, legal};

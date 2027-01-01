@@ -1,26 +1,31 @@
 ---
+import LegalView from '~/views/legal.astro';
 import PostView from '~/views/post.astro';
 import SectionView from '~/views/section.astro';
 import {SECTIONS} from '~/consts';
-import {get_posts, post_slug, section_slug, LOCALE_CODES, DEFAULT_LOCALE, type Locale} from '~/i18n';
+import {get_legal_pages, get_posts, legal_slug, post_slug, section_slug, LOCALE_CODES, DEFAULT_LOCALE, type Locale} from '~/i18n';
 
-// Translated posts and topic pages: /de/<slug>/, /ru/work/
+// Translated posts, topic pages and legal pages: /de/<slug>/, /ru/work/
 export async function getStaticPaths() {
     const locales = LOCALE_CODES.filter((locale) => locale !== DEFAULT_LOCALE);
     const paths = await Promise.all(locales.map(async (locale) => [
         ...SECTIONS.map((section) => ({
             params: {locale, slug: section_slug(section)},
-            props: {section, post: undefined},
+            props: {section, post: undefined, legal: undefined},
         })),
         ...(await get_posts(locale)).map((post) => ({
             params: {locale, slug: post_slug(post)},
-            props: {post, section: undefined},
+            props: {post, section: undefined, legal: undefined},
+        })),
+        ...(await get_legal_pages(locale)).map((legal) => ({
+            params: {locale, slug: legal_slug(legal)},
+            props: {legal, post: undefined, section: undefined},
         })),
     ]));
     return paths.flat();
 }
 
-const {post, section} = Astro.props;
+const {post, section, legal} = Astro.props;
 ---
 
-{section ? <SectionView section={section} locale={Astro.params.locale as Locale}/> : <PostView post={post}/>}
+{legal ? <LegalView page={legal}/> : section ? <SectionView section={section} locale={Astro.params.locale as Locale}/> : <PostView post={post}/>}

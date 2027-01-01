@@ -1,24 +1,29 @@
 ---
+import LegalView from '~/views/legal.astro';
 import PostView from '~/views/post.astro';
 import SectionView from '~/views/section.astro';
 import {SECTIONS} from '~/consts';
-import {get_posts, post_slug, section_slug, DEFAULT_LOCALE} from '~/i18n';
+import {get_legal_pages, get_posts, legal_slug, post_slug, section_slug, DEFAULT_LOCALE} from '~/i18n';
 
-// English posts and topic pages: /<slug>/, /work/
+// English posts, topic pages and legal pages: /<slug>/, /work/
 export async function getStaticPaths() {
     return [
         ...SECTIONS.map((section) => ({
             params: {slug: section_slug(section)},
-            props: {section, post: undefined},
+            props: {section, post: undefined, legal: undefined},
         })),
         ...(await get_posts(DEFAULT_LOCALE)).map((post) => ({
             params: {slug: post_slug(post)},
-            props: {post, section: undefined},
+            props: {post, section: undefined, legal: undefined},
+        })),
+        ...(await get_legal_pages(DEFAULT_LOCALE)).map((legal) => ({
+            params: {slug: legal_slug(legal)},
+            props: {legal, post: undefined, section: undefined},
         })),
     ];
 }
 
-const {post, section} = Astro.props;
+const {post, section, legal} = Astro.props;
 ---
 
-{section ? <SectionView section={section} locale={DEFAULT_LOCALE}/> : <PostView post={post}/>}
+{legal ? <LegalView page={legal}/> : section ? <SectionView section={section} locale={DEFAULT_LOCALE}/> : <PostView post={post}/>}

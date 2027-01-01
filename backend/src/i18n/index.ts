@@ -6,7 +6,7 @@
 //
 // To add a language: add it to LOCALES (./locales.ts) and to UI below.
 import {getCollection, type CollectionEntry} from 'astro:content';
-import {SECTIONS, type Section} from '~/consts';
+import {SECTIONS, type LegalSlug, type Section} from '~/consts';
 import {LOCALES, DEFAULT_LOCALE, LOCALE_CODES, type Locale} from './locales';
 
 export {LOCALES, DEFAULT_LOCALE, LOCALE_CODES, type Locale};
@@ -48,6 +48,8 @@ const UI = {
         social: 'Elsewhere',
         sitemap: 'Sitemap',
         contact: 'Contact',
+        'privacy-policy': 'Privacy',
+        'terms-of-use': 'Terms of use',
         new_tab: 'opens in a new tab',
     },
     de: {
@@ -86,6 +88,8 @@ const UI = {
         social: 'Anderswo',
         sitemap: 'Sitemap',
         contact: 'Kontakt',
+        'privacy-policy': 'Datenschutz',
+        'terms-of-use': 'Nutzungsbedingungen',
         new_tab: 'öffnet in einem neuen Tab',
     },
     ru: {
@@ -124,6 +128,8 @@ const UI = {
         social: 'Я в сети',
         sitemap: 'Карта сайта',
         contact: 'Связаться',
+        'privacy-policy': 'Конфиденциальность',
+        'terms-of-use': 'Условия использования',
         new_tab: 'откроется в новой вкладке',
     },
 } satisfies Record<Locale, Record<string, string>>;
@@ -174,6 +180,21 @@ export async function get_post_alternates(post: Post): Promise<Partial<Record<Lo
 /** Locale → URL of the homepage in every language. */
 export const home_alternates = (): Record<Locale, string> =>
     Object.fromEntries(LOCALE_CODES.map((locale) => [locale, locale_url(locale)])) as Record<Locale, string>;
+
+// ── Legal pages: Privacy Policy, Terms of Use ──────────────────────────
+
+export type LegalPage = CollectionEntry<'legal'>;
+
+/** legal/<slug>/<locale>.mdx has the id "<slug>/<locale>" */
+export const legal_slug = (page: LegalPage): LegalSlug => page.id.split('/')[0] as LegalSlug;
+export const legal_locale = (page: LegalPage): Locale => page.id.split('/')[1] as Locale;
+
+export const get_legal_pages = (locale: Locale): Promise<LegalPage[]> =>
+    getCollection('legal', (page) => legal_locale(page) === locale);
+
+/** Locale → URL of a legal page in every language. */
+export const legal_alternates = (slug: LegalSlug): Record<Locale, string> =>
+    Object.fromEntries(LOCALE_CODES.map((locale) => [locale, locale_url(locale, slug)])) as Record<Locale, string>;
 
 // ── Statements ─────────────────────────────────────────────────────────
 // Plain text, plus keywords: dark, bold links. A keyword links to a topic page

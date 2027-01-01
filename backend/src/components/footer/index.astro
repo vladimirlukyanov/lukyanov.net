@@ -3,8 +3,8 @@
 // Top: the main menu as big links (left) | social icons (right).
 // Bottom: small utility links (left) | copyright (right).
 // Phones: everything stacks in one column.
-import {CONTACT_EMAIL, SOCIAL_LINKS} from '~/consts';
-import {DEFAULT_LOCALE, main_nav, t, type Locale} from '~/i18n';
+import {CONTACT_EMAIL, LEGAL_SLUGS, SOCIAL_LINKS} from '~/consts';
+import {DEFAULT_LOCALE, locale_url, main_nav, t, type Locale} from '~/i18n';
 
 interface Props {
     locale?: Locale;
@@ -16,6 +16,7 @@ const year = new Date().getFullYear();
 const nav = main_nav(locale);
 
 const utility = [
+    ...LEGAL_SLUGS.map((slug) => ({label: ui[slug], href: locale_url(locale, slug)})),
     {label: ui.sitemap, href: '/sitemap-index.xml'},
     ...(CONTACT_EMAIL ? [{label: ui.contact, href: `mailto:${CONTACT_EMAIL}`}] : []),
 ];
