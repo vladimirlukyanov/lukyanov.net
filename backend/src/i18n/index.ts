@@ -310,9 +310,10 @@ const SECTION_TEXT: Record<Locale, Record<Section, SectionText>> = {
             explore: 'Explore work',
         },
         meet: {
-            description: 'My story, how I work, where technology is headed, my experiments and the things that inspire me.',
+            description: 'My freelance journey, how I work, where technology is headed, my experiments and the things that inspire me.',
             statement: [
-                'I’m Vladimir, an independent software engineer. Get to know ', {keyword: 'my story', category: 'freelancing'},
+                'I’m Vladimir, a software engineer. More than a decade of building systems that stay fast and easy to maintain. Read about ',
+                {keyword: 'my freelance journey', category: 'freelancing'},
                 ', explore the ', {keyword: 'projects I’ve built', section: 'work', image: 'projects'},
                 ', and discover ', {keyword: 'how I work', category: 'how-i-work'},
                 '. I also write about ', {keyword: 'where technology is headed', category: 'technology'},
@@ -348,10 +349,11 @@ const SECTION_TEXT: Record<Locale, Record<Section, SectionText>> = {
             explore: 'Arbeit entdecken',
         },
         meet: {
-            description: 'Meine Geschichte, wie ich arbeite, wohin sich Technologie entwickelt, meine Experimente und was mich inspiriert.',
+            description: 'Mein Weg als Freelancer, wie ich arbeite, wohin sich Technologie entwickelt, meine Experimente und was mich inspiriert.',
             statement: [
-                'Ich bin Vladimir, selbstständiger Softwareentwickler. Lerne ', {keyword: 'meine Geschichte', category: 'freelancing'},
-                ' kennen, entdecke ', {keyword: 'meine Projekte', section: 'work', image: 'projects'},
+                'Ich bin Vladimir, Softwareentwickler. Seit über zehn Jahren baue ich Systeme, die schnell und wartungsfreundlich bleiben. Lies über ',
+                {keyword: 'meinen Weg als Freelancer', category: 'freelancing'},
+                ', entdecke ', {keyword: 'meine Projekte', section: 'work', image: 'projects'},
                 ' und erfahre, ', {keyword: 'wie ich arbeite', category: 'how-i-work'},
                 '. Ich schreibe auch darüber, ', {keyword: 'wohin sich Technologie entwickelt', category: 'technology'},
                 ', halte ', {keyword: 'meine Experimente', category: 'experiments'},
@@ -386,9 +388,10 @@ const SECTION_TEXT: Record<Locale, Record<Section, SectionText>> = {
             explore: 'Всё о работе',
         },
         meet: {
-            description: 'Моя история, как я работаю, куда движутся технологии, мои эксперименты и то, что меня вдохновляет.',
+            description: 'Мой путь во фрилансе, как я работаю, куда движутся технологии, мои эксперименты и то, что меня вдохновляет.',
             statement: [
-                'Я Владимир, независимый инженер-программист. Здесь можно узнать ', {keyword: 'мою историю', category: 'freelancing'},
+                'Я Владимир, инженер-программист. Больше десяти лет строю системы, которые остаются быстрыми и простыми в поддержке. Здесь можно прочитать про ',
+                {keyword: 'мой путь во фрилансе', category: 'freelancing'},
                 ', посмотреть ', {keyword: 'мои проекты', section: 'work', image: 'projects'},
                 ' и понять, ', {keyword: 'как я работаю', category: 'how-i-work'},
                 '. Ещё я пишу о том, ', {keyword: 'куда движутся технологии', category: 'technology'},
