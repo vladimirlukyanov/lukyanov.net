@@ -1,69 +1,64 @@
 ---
-// Who wrote it and when, with links to the topic pages: under the title of a blog post (views/post.astro)
+// Who wrote it, when, and how long it takes to read: under the title of a blog post (views/post.astro)
 // and of a long page (views/category.astro). The author is always Vladimir.
-import {type Section} from '~/consts';
-import {format_date, section_label, section_url, t, type Locale} from '~/i18n';
+import {Picture} from 'astro:assets';
+import photo from '~/assets/author-vladimir.jpg'; // square crop around the head
+import {format_date, section_url, t, type Locale} from '~/i18n';
 
 interface Props {
     locale: Locale;
     published_date: Date;
     updated_date?: Date;
-    /** Topic pages shown as buttons */
-    sections?: readonly Section[];
+    /** Reading time */
+    minutes: number;
 }
 
-const {locale, published_date, updated_date, sections = []} = Astro.props;
+const {locale, published_date, updated_date, minutes} = Astro.props;
 const ui = t(locale);
-const name = ui.site_title;
-// TODO: the initials hold the place of the profile photo
-const initials = name.split(' ').map((word) => word[0]).join('');
-// 'By {name} published on {date}', in the word order of each language
-const byline = ui.byline.split(/(\{name\}|\{date\})/);
 ---
 
 <div class="author">
-    <span class="photo" aria-hidden="true">{initials}</span>
-    <div class="details">
+    <Picture src={photo} alt="" width={60} height={60} densities={[1, 2, 3]} formats={['avif', 'webp']} class="photo" loading="eager"/>
+    <div>
         <p class="byline">
-            {byline.map((part) => {
-                if (part === '{name}') return (
-                    <span itemprop="author" itemscope itemtype="https://schema.org/Person"><a href={section_url(locale, 'meet')} class="name" itemprop="url"><span itemprop="name">{name}</span></a></span>
-                );
-                if (part === '{date}') return (
-                    <time datetime={published_date.toISOString()} itemprop="datePublished">{format_date(published_date, locale, 'byline')}</time>
-                );
-                return part;
-            })}
-            {updated_date && <> · {ui.updated} <time datetime={updated_date.toISOString()} itemprop="dateModified">{format_date(updated_date, locale)}</time></>}
+            {ui.by} <span itemprop="author" itemscope itemtype="https://schema.org/Person"><a href={section_url(locale, 'meet')} class="name" itemprop="url"><span itemprop="name">{ui.site_title}</span></a></span>
         </p>
-        {sections.length > 0 && (
-            <ul class="tags">
-                {sections.map((section) => <li><a href={section_url(locale, section)} class="tag">{section_label(locale, section)}</a></li>)}
-            </ul>
-        )}
+        <ul class="facts">
+            <li class="fact">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label={ui.published} class="icon"><path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/></svg>
+                <time datetime={published_date.toISOString()} itemprop="datePublished">{format_date(published_date, locale, 'byline')}</time>
+            </li>
+            {updated_date && (
+                <li class="fact">
+                    <span>{ui.updated} <time datetime={updated_date.toISOString()} itemprop="dateModified">{format_date(updated_date, locale)}</time></span>
+                </li>
+            )}
+            <li class="fact">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                <span><meta itemprop="timeRequired" content={`PT${minutes}M`}/>{minutes} {ui.reading_time}</span>
+            </li>
+        </ul>
     </div>
 </div>
 
 <style lang="scss">
-  @use "sass:string";
-
   @use "~/styles/app.scss" as app;
 
   $author: (
     display: flex,
     align-items: center,
-    gap: 1.25rem,
+    gap: 1rem,
     _subclasses: (
-      '.photo': (
-        display: grid,
-        place-items: center,
+      // Narrow phones: the photo keeps its size, the text wraps
+      ':global(picture)': (
         flex-shrink: 0,
-        width: 4rem,
-        height: 4rem,
+      ),
+      '.photo': (
+        display: block,
+        max-width: none,
+        width: 60px,
+        height: 60px,
         border-radius: 50%,
-        background: var(--paper-alt),
-        border: string.unquote('1px solid var(--xii-rule)'),
-        color: var(--ink-muted),
       ),
       '.byline': (
         margin: 0,
@@ -79,26 +74,24 @@ const byline = ui.byline.split(/(\{name\}|\{date\})/);
           ),
         ),
       ),
-      '.tags': (
+      '.facts': (
         display: flex,
         flex-wrap: wrap,
-        gap: 0.5rem,
-        margin: 0.5rem 0 0 0,
+        gap: 0.25rem 1rem,
+        margin: 0.25rem 0 0 0,
         padding: 0,
         list-style: none,
-      ),
-      '.tag': (
-        display: inline-block,
-        padding: 0.25rem 0.75rem,
-        border: string.unquote('1px solid var(--xii-ink-muted)'),
-        border-radius: 0.25rem,
         font-size: 0.875rem,
-        text-decoration: none,
-        _subclasses: (
-          '&:hover': (
-            background: var(--paper-alt),
-          ),
-        ),
+        line-height: 1.4,
+        color: var(--ink-muted),
+      ),
+      '.fact': (
+        display: inline-flex,
+        align-items: center,
+        gap: 0.375rem,
+      ),
+      '.icon': (
+        flex-shrink: 0,
       ),
     ),
   );

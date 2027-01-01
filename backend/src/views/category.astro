@@ -15,6 +15,7 @@ import image_how_i_work from '~/assets/pages/how-i-work-wide.jpg';
 import image_how_i_work_phone from '~/assets/pages/how-i-work-wide-phone.jpg'; // closer crop, keeps the sketch and the finished page
 import image_technology from '~/assets/pages/technology-bird.jpg';
 import image_technology_phone from '~/assets/pages/technology-bird-phone.jpg'; // closer crop, keeps the laptop, the phone and the man
+import {reading_minutes} from '~/lib/reading-time';
 import {SECTION_CATEGORIES, type PageCategory, type Section} from '~/consts';
 import {
     category_alternates, category_text, category_url, get_category_page, get_category_posts, section_label, section_url, t, type Locale,
@@ -50,7 +51,7 @@ const others = SECTION_CATEGORIES[section].filter((other) => other !== category)
         <div class="container xl">
             <a href={section_url(locale, section)} class="parent label">{parent}</a>
             <h1 class="title serif">{title}</h1>
-            {page && <Author locale={locale} {...page.data} sections={[section]}/>}
+            {page && <Author locale={locale} {...page.data} minutes={reading_minutes(page.body)}/>}
             {!Content && <p class="lead serif">{intro}</p>}
             {!Content && posts.length === 0 && <p class="empty">{ui.no_stories_yet}</p>}
         </div>

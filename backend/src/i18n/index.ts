@@ -42,7 +42,9 @@ const UI = {
         read_story: 'Read the story',
         latest_stories: 'Latest stories',
         updated: 'Updated',
-        byline: 'By {name} published on {date}',
+        by: 'By',
+        published: 'Published',
+        reading_time: 'min read',
         about_label: 'About me',
         about_title: 'Hi, I’m Vladimir.',
         about_lead: 'I’m a software engineer with more than a decade of experience building systems that are fast, scalable and easy to maintain, from full-stack applications to cloud infrastructure.',
@@ -88,7 +90,9 @@ const UI = {
         read_story: 'Weiterlesen',
         latest_stories: 'Neueste Beiträge',
         updated: 'Aktualisiert',
-        byline: 'Von {name}, veröffentlicht am {date}',
+        by: 'Von',
+        published: 'Veröffentlicht',
+        reading_time: 'Min. Lesezeit',
         about_label: 'Über mich',
         about_title: 'Hallo, ich bin Vladimir.',
         about_lead: 'Ich bin Softwareentwickler mit mehr als zehn Jahren Erfahrung und baue Systeme, die schnell, skalierbar und gut wartbar sind – von Full-Stack-Anwendungen bis zur Cloud-Infrastruktur.',
@@ -134,7 +138,9 @@ const UI = {
         read_story: 'Читать',
         latest_stories: 'Новые статьи',
         updated: 'Обновлено',
-        byline: 'Автор: {name}. Опубликовано: {date}',
+        by: 'Автор:',
+        published: 'Опубликовано',
+        reading_time: 'мин чтения',
         about_label: 'Обо мне',
         about_title: 'Привет, я Владимир.',
         about_lead: 'Я инженер-программист с более чем десятилетним опытом: создаю быстрые, масштабируемые и удобные в поддержке системы — от full-stack-приложений до облачной инфраструктуры.',
@@ -169,7 +175,7 @@ export const locale_url = (locale: Locale, path = ''): string => {
     return parts.length ? `/${parts.join('/')}/` : '/';
 };
 
-/** 'December 16, 2026', or 'Wednesday, Dec 16, 2026' next to the author */
+/** 'December 16, 2026', or 'Wednesday, Dec 16, 2026' under the author’s name */
 export const format_date = (date: Date, locale: Locale, style: 'long' | 'byline' = 'long'): string =>
     date.toLocaleDateString(LOCALES[locale].date, {
         year: 'numeric', day: 'numeric', timeZone: 'UTC',
