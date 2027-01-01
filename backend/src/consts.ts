@@ -43,10 +43,13 @@ export type Category = typeof CATEGORIES[number];
 // The key is also the URL. Each one needs a text in src/i18n (CATEGORY_TEXT).
 export const SECTION_CATEGORIES = {
     work: [],
-    meet: ['freelancing', 'how-i-work', 'technology', 'open-source', 'things-i-love'],
+    meet: ['freelancing', 'how-i-work', 'technology', 'things-i-love'],
     books: [],
 } as const satisfies Record<Section, readonly Category[]>;
-export type PageCategory = typeof SECTION_CATEGORIES[Section][number];
+
+// Categories with a page outside the topic pages and their menus, e.g. /open-source/
+export const SINGLE_CATEGORIES = ['open-source'] as const satisfies readonly Category[];
+export type PageCategory = typeof SECTION_CATEGORIES[Section][number] | typeof SINGLE_CATEGORIES[number];
 
 // Legal pages, linked in the footer. Their text lives in src/content/legal/<slug>.
 export const LEGAL_SLUGS = ['privacy-policy', 'terms-of-use'] as const;

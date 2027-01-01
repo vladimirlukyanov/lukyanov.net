@@ -1,29 +1,34 @@
 ---
+import CategoryView from '~/views/category.astro';
 import LegalView from '~/views/legal.astro';
 import PostView from '~/views/post.astro';
 import SectionView from '~/views/section.astro';
-import {SECTIONS} from '~/consts';
+import {SECTIONS, SINGLE_CATEGORIES} from '~/consts';
 import {get_legal_pages, get_posts, legal_slug, post_slug, section_slug, DEFAULT_LOCALE} from '~/i18n';
 
-// English posts, topic pages and legal pages: /<slug>/, /work/
+// English posts, topic pages, single category pages and legal pages: /<slug>/, /work/
 export async function getStaticPaths() {
     return [
         ...SECTIONS.map((section) => ({
             params: {slug: section_slug(section)},
-            props: {section, post: undefined, legal: undefined},
+            props: {section, post: undefined, legal: undefined, category: undefined},
+        })),
+        ...SINGLE_CATEGORIES.map((category) => ({
+            params: {slug: category},
+            props: {category, section: undefined, post: undefined, legal: undefined},
         })),
         ...(await get_posts(DEFAULT_LOCALE)).map((post) => ({
             params: {slug: post_slug(post)},
-            props: {post, section: undefined, legal: undefined},
+            props: {post, section: undefined, legal: undefined, category: undefined},
         })),
         ...(await get_legal_pages(DEFAULT_LOCALE)).map((legal) => ({
             params: {slug: legal_slug(legal)},
-            props: {legal, post: undefined, section: undefined},
+            props: {legal, post: undefined, section: undefined, category: undefined},
         })),
     ];
 }
 
-const {post, section, legal} = Astro.props;
+const {post, section, category, legal} = Astro.props;
 ---
 
-{legal ? <LegalView page={legal}/> : section ? <SectionView section={section} locale={DEFAULT_LOCALE}/> : <PostView post={post}/>}
+{legal ? <LegalView page={legal}/> : category ? <CategoryView category={category} locale={DEFAULT_LOCALE}/> : section ? <SectionView section={section} locale={DEFAULT_LOCALE}/> : <PostView post={post}/>}

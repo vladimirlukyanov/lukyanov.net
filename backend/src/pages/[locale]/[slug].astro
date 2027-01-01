@@ -1,31 +1,36 @@
 ---
+import CategoryView from '~/views/category.astro';
 import LegalView from '~/views/legal.astro';
 import PostView from '~/views/post.astro';
 import SectionView from '~/views/section.astro';
-import {SECTIONS} from '~/consts';
+import {SECTIONS, SINGLE_CATEGORIES} from '~/consts';
 import {get_legal_pages, get_posts, legal_slug, post_slug, section_slug, LOCALE_CODES, DEFAULT_LOCALE, type Locale} from '~/i18n';
 
-// Translated posts, topic pages and legal pages: /de/<slug>/, /ru/work/
+// Translated posts, topic pages, single category pages and legal pages: /de/<slug>/, /ru/work/
 export async function getStaticPaths() {
     const locales = LOCALE_CODES.filter((locale) => locale !== DEFAULT_LOCALE);
     const paths = await Promise.all(locales.map(async (locale) => [
         ...SECTIONS.map((section) => ({
             params: {locale, slug: section_slug(section)},
-            props: {section, post: undefined, legal: undefined},
+            props: {section, post: undefined, legal: undefined, category: undefined},
+        })),
+        ...SINGLE_CATEGORIES.map((category) => ({
+            params: {locale, slug: category},
+            props: {category, section: undefined, post: undefined, legal: undefined},
         })),
         ...(await get_posts(locale)).map((post) => ({
             params: {locale, slug: post_slug(post)},
-            props: {post, section: undefined, legal: undefined},
+            props: {post, section: undefined, legal: undefined, category: undefined},
         })),
         ...(await get_legal_pages(locale)).map((legal) => ({
             params: {locale, slug: legal_slug(legal)},
-            props: {legal, post: undefined, section: undefined},
+            props: {legal, post: undefined, section: undefined, category: undefined},
         })),
     ]));
     return paths.flat();
 }
 
-const {post, section, legal} = Astro.props;
+const {post, section, category, legal} = Astro.props;
 ---
 
-{legal ? <LegalView page={legal}/> : section ? <SectionView section={section} locale={Astro.params.locale as Locale}/> : <PostView post={post}/>}
+{legal ? <LegalView page={legal}/> : category ? <CategoryView category={category} locale={Astro.params.locale as Locale}/> : section ? <SectionView section={section} locale={Astro.params.locale as Locale}/> : <PostView post={post}/>}

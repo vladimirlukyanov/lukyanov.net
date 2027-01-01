@@ -1,5 +1,5 @@
 import type {APIRoute} from 'astro';
-import {CONTACT_SLUG, SECTIONS, SOCIAL_LINKS} from '~/consts';
+import {CONTACT_SLUG, SECTIONS, SINGLE_CATEGORIES, SOCIAL_LINKS} from '~/consts';
 import {
     category_text, category_url, contact_text, CATEGORY_PAGES, get_legal_pages, get_posts, legal_slug, locale_url, post_url, section_label, section_text, section_url, t,
     DEFAULT_LOCALE, LOCALE_CODES, LOCALES,
@@ -31,7 +31,9 @@ export const GET: APIRoute = async () => {
                 link(section_label(locale, name), url(section_url(locale, name)), section_text(locale, name).description)),
             ...CATEGORY_PAGES.map(({section: name, category}) =>
                 link(`${section_label(locale, name)}: ${category_text(locale, category).title}`,
-                    url(category_url(locale, name, category)), category_text(locale, category).description)),
+                    url(category_url(locale, category)), category_text(locale, category).description)),
+            ...SINGLE_CATEGORIES.map((category) =>
+                link(category_text(locale, category).title, url(category_url(locale, category)), category_text(locale, category).description)),
             link(ui.contact, url(locale_url(locale, CONTACT_SLUG)), contact_text(locale).description),
         ]),
         section(ui.nav_stories, posts.map((post) => link(post.data.title, url(post_url(post)), post.data.description))),

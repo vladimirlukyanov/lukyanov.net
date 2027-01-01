@@ -16,7 +16,7 @@ import how_i_work from '~/assets/statement/how-i-work.jpg';
 import technology from '~/assets/statement/technology.jpg';
 import open_source from '~/assets/statement/open-source.jpg';
 import things_i_love from '~/assets/statement/things-i-love.jpg';
-import {SECTIONS, SECTION_CATEGORIES, type PageCategory} from '~/consts';
+import type {PageCategory} from '~/consts';
 import {category_url, get_posts, post_slug, post_url, section_url, type Locale, type StatementPart} from '~/i18n';
 
 interface Props {
@@ -42,10 +42,7 @@ const split = (keyword: string) => {
 const items = parts.map((part) => {
     if (typeof part === 'string') return part;
     if ('section' in part) return {...split(part.keyword), href: section_url(locale, part.section), image: part.image ? IMAGES[part.image] : work_image};
-    if ('category' in part) {
-        const section = SECTIONS.find((name) => (SECTION_CATEGORIES[name] as readonly PageCategory[]).includes(part.category))!;
-        return {...split(part.keyword), href: category_url(locale, section, part.category), image: IMAGES[part.category]};
-    }
+    if ('category' in part) return {...split(part.keyword), href: category_url(locale, part.category), image: IMAGES[part.category]};
     const post = posts.find((entry) => post_slug(entry) === part.post);
     // A post that was renamed or removed: keep the word, drop the link
     return post ? {...split(part.keyword), href: post_url(post), image: post.data.image?.url} : part.keyword;

@@ -477,7 +477,7 @@ export const get_section_posts = async (locale: Locale, section: Section): Promi
 
 // ── Categories ──────────────────────────────────────────────────────────
 // A post has one category. Some categories have a page under a topic page: /meet-vladimir/freelancing/
-// (SECTION_CATEGORIES in consts.ts).
+// (SECTION_CATEGORIES in consts.ts), or one of their own: /open-source/ (SINGLE_CATEGORIES).
 
 const CATEGORY_LABELS: Record<Locale, Record<Category, string>> = {
     en: {
@@ -620,18 +620,24 @@ export const category_text = (locale: Locale, category: PageCategory): CategoryT
 /** The full text of a category page (content/pages), if there is one. */
 export const get_category_page = (locale: Locale, category: PageCategory) => getEntry('pages', `${category}/${locale}`);
 
-/** ('de', 'meet', 'freelancing') → /de/meet-vladimir/freelancing/ */
-export const category_url = (locale: Locale, section: Section, category: PageCategory): string =>
-    locale_url(locale, `${section_slug(section)}/${category}`);
+/** The topic page a category page belongs to, if any */
+export const category_section = (category: PageCategory): Section | undefined =>
+    SECTIONS.find((section) => (SECTION_CATEGORIES[section] as readonly PageCategory[]).includes(category));
+
+/** ('de', 'freelancing') → /de/meet-vladimir/freelancing/, ('de', 'open-source') → /de/open-source/ */
+export const category_url = (locale: Locale, category: PageCategory): string => {
+    const section = category_section(category);
+    return locale_url(locale, section ? `${section_slug(section)}/${category}` : category);
+};
 
 /** Posts of a category, newest first. */
 export const get_category_posts = async (locale: Locale, category: Category): Promise<Post[]> =>
     (await get_posts(locale)).filter((post) => post.data.category === category);
 
-/** Every category page, for getStaticPaths. */
+/** Every category page under a topic page, for getStaticPaths. The others: SINGLE_CATEGORIES */
 export const CATEGORY_PAGES: {section: Section; category: PageCategory}[] =
     SECTIONS.flatMap((section) => SECTION_CATEGORIES[section].map((category) => ({section, category})));
 
 /** Locale → URL of a category page in every language. */
-export const category_alternates = (section: Section, category: PageCategory): Record<Locale, string> =>
-    Object.fromEntries(LOCALE_CODES.map((locale) => [locale, category_url(locale, section, category)])) as Record<Locale, string>;
+export const category_alternates = (category: PageCategory): Record<Locale, string> =>
+    Object.fromEntries(LOCALE_CODES.map((locale) => [locale, category_url(locale, category)])) as Record<Locale, string>;

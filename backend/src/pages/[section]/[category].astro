@@ -6,7 +6,7 @@ import {CATEGORY_PAGES, section_slug, DEFAULT_LOCALE} from '~/i18n';
 export function getStaticPaths() {
     return CATEGORY_PAGES.map(({section, category}) => ({
         params: {section: section_slug(section), category},
-        props: {section, category},
+        props: {category},
     }));
 }
 ---

@@ -40,7 +40,7 @@ const nav = await Promise.all(main_nav(locale).map(async (item) => ({
     posts: (await get_section_posts(locale, item.section)).slice(0, 3),
     images: MENU_IMAGES[item.section],
     links: SECTION_CATEGORIES[item.section].map((category) => {
-        const href = category_url(locale, item.section, category);
+        const href = category_url(locale, category);
         return {label: category_label(locale, category), href, current: current(href)};
     }),
     current: current(item.href),

@@ -1,7 +1,7 @@
 ---
-// One category under its topic page, /meet-vladimir/freelancing/: an introduction or a full text (content/pages),
-// its posts, links to the other ones.
-// Routes: pages/[section]/[category].astro (English), pages/[locale]/[section]/[category].astro
+// One category under its topic page, /meet-vladimir/freelancing/, or on its own, /open-source/:
+// an introduction or a full text (content/pages), its posts, links to the other ones.
+// Routes: pages/[section]/[category].astro and pages/[slug].astro (English), the same under pages/[locale]
 import {render} from 'astro:content';
 import type {ImageMetadata} from 'astro';
 import LayoutIndex from '~/layouts/index.astro';
@@ -16,13 +16,12 @@ import image_how_i_work_phone from '~/assets/pages/how-i-work-wide-phone.jpg'; /
 import image_technology from '~/assets/pages/technology-bird.jpg';
 import image_technology_phone from '~/assets/pages/technology-bird-phone.jpg'; // closer crop, keeps the laptop, the phone and the man
 import {reading_minutes} from '~/lib/reading-time';
-import {SECTION_CATEGORIES, type PageCategory, type Section} from '~/consts';
+import {SECTION_CATEGORIES, type PageCategory} from '~/consts';
 import {
-    category_alternates, category_text, category_url, get_category_page, get_category_posts, section_label, section_url, t, type Locale,
+    category_alternates, category_section, category_text, category_url, get_category_page, get_category_posts, section_label, section_url, t, type Locale,
 } from '~/i18n';
 
 interface Props {
-    section: Section;
     category: PageCategory;
     locale: Locale;
 }
@@ -34,22 +33,23 @@ const IMAGES: Partial<Record<PageCategory, {image: ImageMetadata; image_phone: I
     technology: {image: image_technology, image_phone: image_technology_phone},
 };
 
-const {section, category, locale} = Astro.props;
+const {category, locale} = Astro.props;
+const section = category_section(category);
 const ui = t(locale);
-const parent = section_label(locale, section);
+const parent = section && section_label(locale, section);
 const {title, description, intro, image_alt} = category_text(locale, category);
 const posts = await get_category_posts(locale, category);
 const page = await get_category_page(locale, category);
 const images = IMAGES[category];
 const Content = page && (await render(page)).Content;
-const others = SECTION_CATEGORIES[section].filter((other) => other !== category);
+const others = (section ? SECTION_CATEGORIES[section] : []).filter((other) => other !== category);
 ---
 
-<LayoutIndex locale={locale} alternates={category_alternates(section, category)}
-             title={`${title} | ${parent} | ${ui.site_title}`} description={description} image={images?.image}>
+<LayoutIndex locale={locale} alternates={category_alternates(category)}
+             title={[title, parent, ui.site_title].filter(Boolean).join(' | ')} description={description} image={images?.image}>
     <div class="category">
         <div class="container xl">
-            <a href={section_url(locale, section)} class="parent label">{parent}</a>
+            {section && <a href={section_url(locale, section)} class="parent label">{parent}</a>}
             <h1 class="title serif">{title}</h1>
             {page && <Author locale={locale} {...page.data} minutes={reading_minutes(page.body)}/>}
             {!Content && <p class="lead serif">{intro}</p>}
@@ -69,7 +69,7 @@ const others = SECTION_CATEGORIES[section].filter((other) => other !== category)
                 <h2 class="heading label" id="others-title">{ui.more_about_me}</h2>
                 <ul class="list">
                     {others.map((other) => (
-                        <li><a href={category_url(locale, section, other)} class="link serif">{category_text(locale, other).title}</a></li>
+                        <li><a href={category_url(locale, other)} class="link serif">{category_text(locale, other).title}</a></li>
                     ))}
                 </ul>
             </div>

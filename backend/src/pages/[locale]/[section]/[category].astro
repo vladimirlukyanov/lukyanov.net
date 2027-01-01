@@ -7,7 +7,7 @@ export function getStaticPaths() {
     return LOCALE_CODES.filter((locale) => locale !== DEFAULT_LOCALE).flatMap((locale) =>
         CATEGORY_PAGES.map(({section, category}) => ({
             params: {locale, section: section_slug(section), category},
-            props: {locale, section, category},
+            props: {locale, category},
         })));
 }
 ---
