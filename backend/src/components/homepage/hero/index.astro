@@ -5,6 +5,7 @@
 //                                         optionally with its own crop for phones (image_phone)
 import type {ImageMetadata} from 'astro';
 import {getImage, Picture} from 'astro:assets';
+import {picture_sources, PHONE} from '~/lib/picture';
 import {category_label, format_date, post_url, t, type Locale, type Post} from '~/i18n';
 
 type Props = {locale: Locale} & (
@@ -30,15 +31,10 @@ const SIZES = `(min-width: 1280px) ${Math.round(12.8 * cover(2))}px, (min-width:
 // Phones show a tall 4:5 box: a wide image would be downloaded whole and lose most of its width there,
 // so it can come with its own crop for phones (image_phone).
 const image_phone = Astro.props.post ? undefined : Astro.props.image_phone;
-const sources = (src: ImageMetadata, widths: number[], sizes: string, media?: string) =>
-    Promise.all((['avif', 'webp'] as const).map(async (format) => {
-        const {srcSet} = await getImage({src, format, widths, sizes});
-        return {type: `image/${format}`, srcset: srcSet.attribute, sizes, media};
-    }));
 const cropped = image && image_phone && {
     sources: [
-        ...await sources(image_phone, [480, image_phone.width], '100vw', '(max-width: 639.98px)'),
-        ...await sources(image.url, WIDTHS, SIZES),
+        ...await picture_sources(image_phone, [480, image_phone.width], '100vw', PHONE),
+        ...await picture_sources(image.url, WIDTHS, SIZES),
     ],
     fallback: await getImage({src: image.url, width: 1280, format: 'jpg'}),
 };

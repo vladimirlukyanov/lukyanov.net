@@ -3,8 +3,12 @@
 // its posts, links to the other ones.
 // Routes: pages/[section]/[category].astro (English), pages/[locale]/[section]/[category].astro
 import {render} from 'astro:content';
+import type {ImageMetadata} from 'astro';
 import LayoutIndex from '~/layouts/index.astro';
+import Cover from '~/components/article/cover.astro';
 import Stories from '~/components/homepage/stories/index.astro';
+import image_freelancing from '~/assets/pages/freelancing.jpg';
+import image_freelancing_phone from '~/assets/pages/freelancing-phone.jpg'; // 4:5 crop of freelancing.jpg
 import {SECTION_CATEGORIES, type PageCategory, type Section} from '~/consts';
 import {
     category_alternates, category_text, category_url, get_category_page, get_category_posts, section_label, section_url, t, type Locale,
@@ -16,29 +20,33 @@ interface Props {
     locale: Locale;
 }
 
+// Pictures of the full texts; the description for screen readers is image_alt in src/i18n (CATEGORY_TEXT)
+const IMAGES: Partial<Record<PageCategory, {image: ImageMetadata; image_phone: ImageMetadata}>> = {
+    freelancing: {image: image_freelancing, image_phone: image_freelancing_phone},
+};
+
 const {section, category, locale} = Astro.props;
 const ui = t(locale);
 const parent = section_label(locale, section);
-const {title, description, intro} = category_text(locale, category);
+const {title, description, intro, image_alt} = category_text(locale, category);
 const posts = await get_category_posts(locale, category);
 const page = await get_category_page(locale, category);
+const images = IMAGES[category];
 const Content = page && (await render(page)).Content;
 const others = SECTION_CATEGORIES[section].filter((other) => other !== category);
 ---
 
 <LayoutIndex locale={locale} alternates={category_alternates(section, category)}
-             title={`${title} | ${parent} | ${ui.site_title}`} description={description}>
+             title={`${title} | ${parent} | ${ui.site_title}`} description={description} image={images?.image}>
     <div class:list={['category', {article: Content}]}>
         <div class="container xl">
             <a href={section_url(locale, section)} class="parent label">{parent}</a>
             <h1 class="title serif">{title}</h1>
-            {Content ? <div class="content serif"><Content/></div> : (
-                <>
-                    <p class="lead serif">{intro}</p>
-                    {posts.length === 0 && <p class="empty">{ui.no_stories_yet}</p>}
-                </>
-            )}
+            {!Content && <p class="lead serif">{intro}</p>}
+            {!Content && posts.length === 0 && <p class="empty">{ui.no_stories_yet}</p>}
         </div>
+        {images && <Cover {...images} alt={image_alt ?? ''}/>}
+        {Content && <div class="container xl content serif"><Content/></div>}
     </div>
     <Stories posts={posts} locale={locale} title={ui.nav_stories}/>
     {others.length > 0 && (

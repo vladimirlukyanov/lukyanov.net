@@ -484,6 +484,8 @@ export type CategoryText = {
     description: string;
     /** The text under the title, for a page without a full text in content/pages */
     intro?: string;
+    /** Describes the picture of the page (IMAGES in views/category.astro) */
+    image_alt?: string;
 };
 
 const CATEGORY_TEXT: Record<Locale, Record<PageCategory, CategoryText>> = {
@@ -491,6 +493,7 @@ const CATEGORY_TEXT: Record<Locale, Record<PageCategory, CategoryText>> = {
         freelancing: {
             title: 'Freelancing',
             description: 'My first freelance job paid about five dollars. Years later, I was working with Fortune 500 teams. The hardest lesson came somewhere in between.',
+            image_alt: 'An illustration of a man lying on top of an old computer monitor, fitting a rounded corner into a browser window. A note on the monitor says “$5”.',
         },
         'how-i-work': {
             title: 'How I work',
@@ -516,6 +519,7 @@ const CATEGORY_TEXT: Record<Locale, Record<PageCategory, CategoryText>> = {
         freelancing: {
             title: 'Freelancing',
             description: 'Mein erster Freelance-Job brachte ungefähr fünf Dollar ein. Jahre später arbeitete ich mit Fortune-500-Teams. Die schwerste Lektion kam irgendwo dazwischen.',
+            image_alt: 'Illustration: Ein Mann liegt auf einem alten Computermonitor und setzt eine runde Ecke in ein Browserfenster ein. Auf einem Zettel am Monitor steht „$5“.',
         },
         'how-i-work': {
             title: 'So arbeite ich',
@@ -541,6 +545,7 @@ const CATEGORY_TEXT: Record<Locale, Record<PageCategory, CategoryText>> = {
         freelancing: {
             title: 'Фриланс',
             description: 'За первую работу на фрилансе я получил около пяти долларов. Годы спустя я работал с командами из Fortune 500. Самый трудный урок случился где-то между ними.',
+            image_alt: 'Иллюстрация: мужчина лежит на старом компьютерном мониторе и вставляет скруглённый угол в окно браузера. На мониторе листок с надписью «$5».',
         },
         'how-i-work': {
             title: 'Как я работаю',

@@ -1,0 +1,60 @@
+---
+// The picture under the title of a full text (views/category.astro): 16:9, and its own 4:5 crop on phones
+import type {ImageMetadata} from 'astro';
+import {getImage} from 'astro:assets';
+import {picture_sources, PHONE} from '~/lib/picture';
+
+interface Props {
+    image: ImageMetadata;
+    image_phone: ImageMetadata;
+    alt: string;
+}
+
+const {image, image_phone, alt} = Astro.props;
+const sources = [
+    ...await picture_sources(image_phone, [480, image_phone.width], '100vw', PHONE),
+    ...await picture_sources(image, [800, 1280, image.width], '(min-width: 1280px) 1280px, 100vw'),
+];
+const fallback = await getImage({src: image, width: 1280, format: 'jpg'});
+---
+
+<div class="cover">
+    <picture>
+        {sources.map((source) => <source {...source}/>)}
+        <img src={fallback.src} alt={alt} width={image.width} height={image.height} loading="eager" fetchpriority="high"/>
+    </picture>
+</div>
+
+<style lang="scss">
+  @use "sass:string";
+
+  @use "~/styles/app.scss" as app;
+
+  $cover: (
+    max-width: 80rem,
+    margin: 1.75rem auto 2rem auto,
+    overflow: hidden,
+    border-radius: 0.25rem,
+    // Keeps its place while the image loads
+    background: var(--paper-alt),
+    aspect-ratio: string.unquote('4 / 5'),
+    _responsive: (
+      sm: (
+        aspect-ratio: string.unquote('16 / 9'),
+      ),
+      md: (
+        margin-block: 2.25rem 2.75rem,
+      ),
+    ),
+    _subclasses: (
+      'img': (
+        display: block,
+        width: 100%,
+        height: 100%,
+        object-fit: cover,
+      ),
+    ),
+  );
+
+  @include app.generate-component($cover, '.cover', app.$config, app.$theme);
+</style>
