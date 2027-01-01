@@ -333,8 +333,8 @@ const SECTION_TEXT: Record<Locale, Record<Section, SectionText>> = {
             statement: [
                 'I build systems that stay fast and easy to maintain, from full-stack apps to ',
                 {keyword: 'cloud infrastructure', post: 'infrastructure-as-code-for-one'},
-                '. Lately I’m working on ', {keyword: 'SCSSLEON', post: 'scssleon-config-driven-css'},
-                ', and I take notes on ', {keyword: 'open source', post: 'notes-from-open-source'}, ' along the way.',
+                '. Lately, I’ve been working on ', {keyword: 'SCSSLEON', post: 'scssleon-config-driven-css'},
+                ' and some of my other ', {keyword: 'open source projects', category: 'open-source'}, '.',
             ],
             stories_title: 'Latest from my work',
             image_alt: 'Collage: a man in a patterned tracksuit looks up, surrounded by formulas, a wireframe torus, a microchip, mountains and cactus flowers',
@@ -371,8 +371,8 @@ const SECTION_TEXT: Record<Locale, Record<Section, SectionText>> = {
             statement: [
                 'Ich baue Systeme, die schnell und gut wartbar bleiben, von Full-Stack-Anwendungen bis zur ',
                 {keyword: 'Cloud-Infrastruktur', post: 'infrastructure-as-code-for-one'},
-                '. Zurzeit arbeite ich an ', {keyword: 'SCSSLEON', post: 'scssleon-config-driven-css'},
-                ' und schreibe nebenbei Notizen über ', {keyword: 'Open Source', post: 'notes-from-open-source'}, '.',
+                '. In letzter Zeit arbeite ich an ', {keyword: 'SCSSLEON', post: 'scssleon-config-driven-css'},
+                ' und an einigen meiner anderen ', {keyword: 'Projekte, die Open Source sind', category: 'open-source'}, '.',
             ],
             stories_title: 'Neues aus meiner Arbeit',
             image_alt: 'Collage: Ein Mann in gemusterter Trainingsjacke blickt nach oben, umgeben von Formeln, einem Drahtgitter-Torus, einem Mikrochip, Bergen und Kaktusblüten',
@@ -409,8 +409,8 @@ const SECTION_TEXT: Record<Locale, Record<Section, SectionText>> = {
             statement: [
                 'Я строю системы, которые остаются быстрыми и простыми в поддержке, от full-stack-приложений до ',
                 {keyword: 'облачной инфраструктуры', post: 'infrastructure-as-code-for-one'},
-                '. Сейчас работаю над ', {keyword: 'SCSSLEON', post: 'scssleon-config-driven-css'},
-                ' и по ходу дела пишу заметки об ', {keyword: 'open source', post: 'notes-from-open-source'}, '.',
+                '. В последнее время я работаю над ', {keyword: 'SCSSLEON', post: 'scssleon-config-driven-css'},
+                ' и некоторыми другими своими ', {keyword: 'проектами с открытым кодом', category: 'open-source'}, '.',
             ],
             stories_title: 'Новое о работе',
             image_alt: 'Коллаж: мужчина в узорчатой спортивной куртке смотрит вверх, вокруг формулы, каркасный тор, микрочип, горы и цветы кактуса',
