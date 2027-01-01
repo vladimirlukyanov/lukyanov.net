@@ -6,12 +6,12 @@
 // (mouse: on hover, keyboard and touch: the arrow button next to it).
 // Phones and tablets: one menu button opens a panel with the menu and the languages.
 import Logo from '~/components/logo/index.astro';
-import Cover from '~/components/megamenu/cover.astro';
+import Cover, {type CoverImages} from '~/components/megamenu/cover.astro';
 import MegaMenu from '~/components/megamenu/index.astro';
 import Search from '~/components/search/index.astro';
-import type {ImageMetadata} from 'astro';
 import type {Section} from '~/consts';
-import menu_meet from '~/assets/menu-meet.jpg';
+import menu_meet_light from '~/assets/menu-meet-light.jpg';
+import menu_meet_dark from '~/assets/menu-meet-dark.jpg';
 import {
     LOCALES, LOCALE_CODES, DEFAULT_LOCALE,
     category_label, category_url, get_section_categories, get_section_posts, locale_url, main_nav, section_text, t, type Locale,
@@ -26,9 +26,9 @@ const {locale = DEFAULT_LOCALE, alternates = {}} = Astro.props;
 const ui = t(locale);
 const home = locale_url(locale);
 
-// Dropdown photos: 3:1, dark, with an empty left side for the links (see components/megamenu/cover.astro)
-const MENU_IMAGES: Partial<Record<Section, ImageMetadata>> = {
-    meet: menu_meet,
+// Dropdown photos, one per theme: 3:1, with an empty left side for the links (see components/megamenu/cover.astro)
+const MENU_IMAGES: Partial<Record<Section, CoverImages>> = {
+    meet: {light: menu_meet_light, dark: menu_meet_dark},
 };
 
 const path = Astro.url.pathname.replace(/\/?$/, '/');
@@ -38,7 +38,7 @@ const nav = await Promise.all(main_nav(locale).map(async (item) => ({
     ...item,
     ...section_text(locale, item.section),
     posts: (await get_section_posts(locale, item.section)).slice(0, 3),
-    image: MENU_IMAGES[item.section],
+    images: MENU_IMAGES[item.section],
     links: (await get_section_categories(locale, item.section)).map((category) => {
         const href = category_url(locale, item.section, category);
         return {label: category_label(locale, category), href, current: current(href)};
@@ -87,7 +87,7 @@ const languages = LOCALE_CODES.map((code) => ({
                     <li class="item">
                         <MegaMenu class="mega-link" locale={locale} title={item.label} text={item.description}
                                   href={item.href} more={item.explore} posts={item.posts}
-                                  image={item.image} links={item.links} current={item.current}>
+                                  images={item.images} links={item.links} current={item.current}>
                             <Fragment slot="trigger">
                                 <a href={item.href} class="link" itemprop="url" aria-current={item.current}>{item.label}</a>
                                 <button type="button" class="arrow" aria-expanded="false" aria-label={`${item.label}: ${ui.menu}`}>
@@ -147,9 +147,9 @@ const languages = LOCALE_CODES.map((code) => ({
                     <ul class="pages">
                         {nav.map((item) => (
                             <li>
-                                {item.image
+                                {item.images
                                     ? <Cover title={item.label} href={item.href} current={item.current} links={item.links}
-                                             image={item.image} sizes="(min-width: 640px) 100vw, 48rem"/>
+                                             images={item.images} sizes="(min-width: 640px) 100vw, 48rem"/>
                                     : <a href={item.href} class="page serif" aria-current={item.current}>{item.label}</a>}
                             </li>
                         ))}
@@ -652,7 +652,9 @@ const languages = LOCALE_CODES.map((code) => ({
   header?.addEventListener('pointerenter', () => {
     header.querySelectorAll<HTMLElement>('xii-megamenu').forEach((menu) => {
       if (!menu.offsetParent) return; // the menu of the other screen size
-      menu.querySelectorAll<HTMLImageElement>('.cover img').forEach((image) => image.loading = 'eager');
+      menu.querySelectorAll<HTMLImageElement>('.cover img').forEach((image) => {
+        if (getComputedStyle(image).display !== 'none') image.loading = 'eager'; // not the photo of the other theme
+      });
     });
   }, {once: true});
 </script>
