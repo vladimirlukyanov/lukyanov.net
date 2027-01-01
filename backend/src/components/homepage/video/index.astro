@@ -10,8 +10,8 @@
 // video_alt in the translations. Folders that aren't named here stay out of the built site.
 import {getImage} from 'astro:assets';
 import {t, type Locale} from '~/i18n';
-import cover_wide from '~/assets/video/journey/desktop.jpg'; // video folder
-import cover_phone from '~/assets/video/journey/phone.jpg'; // video folder
+import cover_wide from '~/assets/video/mountain-walk/desktop.jpg'; // video folder
+import cover_phone from '~/assets/video/mountain-walk/phone.jpg'; // video folder
 
 interface Props {
     locale: Locale;
@@ -30,7 +30,7 @@ const CODECS = [
     {name: 'h264', type: 'video/mp4'},
 ];
 const files = import.meta.glob<string>(
-    '/src/assets/video/journey/*.mp4', // video folder
+    '/src/assets/video/mountain-walk/*.mp4', // video folder
     {query: '?url', import: 'default', eager: true},
 );
 const file = (name: string) => Object.entries(files).find(([path]) => path.endsWith(`/${name}`))![1];
