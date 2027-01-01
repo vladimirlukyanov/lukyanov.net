@@ -345,4 +345,13 @@ const IMAGES: Record<Size, {widths: number[]; sizes: string}> = {
   );
 
   @include app.generate-component($stories, '.stories', app.$config, app.$theme);
+
+  // Space before the footer while Stories closes the page (About on the homepage brings its own)
+  :global(.main > .stories:last-child) {
+    padding-bottom: 5rem;
+
+    @media (min-width: 768px) {
+      padding-bottom: 6rem;
+    }
+  }
 </style>

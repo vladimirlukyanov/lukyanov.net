@@ -1,14 +1,24 @@
 ---
 import PostView from '~/views/post.astro';
-import {get_posts, post_slug, DEFAULT_LOCALE} from '~/i18n';
+import SectionView from '~/views/section.astro';
+import {SECTIONS} from '~/consts';
+import {get_posts, post_slug, section_slug, DEFAULT_LOCALE} from '~/i18n';
 
-// English posts: /<slug>/
+// English posts and topic pages: /<slug>/, /work/
 export async function getStaticPaths() {
-    return (await get_posts(DEFAULT_LOCALE)).map((post) => ({
-        params: {slug: post_slug(post)},
-        props: {post},
-    }));
+    return [
+        ...SECTIONS.map((section) => ({
+            params: {slug: section_slug(section)},
+            props: {section, post: undefined},
+        })),
+        ...(await get_posts(DEFAULT_LOCALE)).map((post) => ({
+            params: {slug: post_slug(post)},
+            props: {post, section: undefined},
+        })),
+    ];
 }
+
+const {post, section} = Astro.props;
 ---
 
-<PostView post={Astro.props.post}/>
+{section ? <SectionView section={section} locale={DEFAULT_LOCALE}/> : <PostView post={post}/>}

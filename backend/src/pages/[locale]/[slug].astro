@@ -1,18 +1,26 @@
 ---
 import PostView from '~/views/post.astro';
-import {get_posts, post_slug, LOCALE_CODES, DEFAULT_LOCALE} from '~/i18n';
+import SectionView from '~/views/section.astro';
+import {SECTIONS} from '~/consts';
+import {get_posts, post_slug, section_slug, LOCALE_CODES, DEFAULT_LOCALE, type Locale} from '~/i18n';
 
-// Translated posts: /de/<slug>/, /ru/<slug>/
+// Translated posts and topic pages: /de/<slug>/, /ru/work/
 export async function getStaticPaths() {
     const locales = LOCALE_CODES.filter((locale) => locale !== DEFAULT_LOCALE);
-    const paths = await Promise.all(locales.map(async (locale) =>
-        (await get_posts(locale)).map((post) => ({
+    const paths = await Promise.all(locales.map(async (locale) => [
+        ...SECTIONS.map((section) => ({
+            params: {locale, slug: section_slug(section)},
+            props: {section, post: undefined},
+        })),
+        ...(await get_posts(locale)).map((post) => ({
             params: {locale, slug: post_slug(post)},
-            props: {post},
-        }))
-    ));
+            props: {post, section: undefined},
+        })),
+    ]));
     return paths.flat();
 }
+
+const {post, section} = Astro.props;
 ---
 
-<PostView post={Astro.props.post}/>
+{section ? <SectionView section={section} locale={Astro.params.locale as Locale}/> : <PostView post={post}/>}

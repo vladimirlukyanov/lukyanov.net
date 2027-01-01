@@ -156,6 +156,9 @@ const canonical_url = canonical === false ? null : build_canonical(canonical ?? 
     $theme: $theme
   );
 
+  // ↓ Mega menu: panels as wide as the .has-megamenu element around them
+  @include app.generate-component(app.get-theme($theme, 'components.megamenu'), '.has-megamenu', $config, $theme);
+
   // Shared typography
   .label {
     display: inline-block;

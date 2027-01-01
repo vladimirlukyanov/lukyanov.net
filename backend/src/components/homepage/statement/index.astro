@@ -1,26 +1,37 @@
 ---
 // A large statement in muted text, as wide as the container; the keywords are dark, bold links,
-// each followed by a small inline image.
-// The text lives in src/i18n (statement).
+// each followed by a small inline image. Used by the homepage and the topic pages.
+// The text lives in src/i18n (statement, section_text).
 // The keyword link is written on one line on purpose: whitespace inside it
 // would show as a gap after the image.
 import {Picture} from 'astro:assets';
-// Placeholder: replace the file to change the image
+// Placeholder for keywords that link to a topic page: replace the file to change the image.
+// Keywords that link to a post show the cover of that post.
 import work_image from '~/assets/statement-work.jpg';
-import {statement, type Locale} from '~/i18n';
+import {get_posts, post_slug, post_url, section_url, type Locale, type StatementPart} from '~/i18n';
 
 interface Props {
+    parts: StatementPart[];
     locale: Locale;
 }
 
-const {locale} = Astro.props;
+const {parts, locale} = Astro.props;
+const posts = await get_posts(locale);
+
+const items = parts.map((part) => {
+    if (typeof part === 'string') return part;
+    if ('section' in part) return {keyword: part.keyword, href: section_url(locale, part.section), image: work_image};
+    const post = posts.find((entry) => post_slug(entry) === part.post);
+    // A post that was renamed or removed: keep the word, drop the link
+    return post ? {keyword: part.keyword, href: post_url(post), image: post.data.image?.url} : part.keyword;
+});
 ---
 
 <section class="statement">
     <div class="container xl">
         <p class="text">
-            {statement(locale).map((part) => typeof part === 'string' ? part : (
-                <a href={part.href} class="keyword"><strong>{part.keyword}</strong><span class="chip"><Picture src={work_image} alt="" formats={['avif', 'webp']} widths={[96, 192]} sizes="96px"/></span></a>
+            {items.map((part) => typeof part === 'string' ? part : (
+                <a href={part.href} class="keyword"><strong>{part.keyword}</strong>{part.image && <span class="chip"><Picture src={part.image} alt="" formats={['avif', 'webp']} widths={[96, 192]} sizes="96px"/></span>}</a>
             ))}
         </p>
     </div>

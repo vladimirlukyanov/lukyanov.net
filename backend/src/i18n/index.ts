@@ -6,7 +6,7 @@
 //
 // To add a language: add it to LOCALES (./locales.ts) and to UI below.
 import {getCollection, type CollectionEntry} from 'astro:content';
-import {SHOW_ABOUT} from '~/consts';
+import {SECTIONS, type Section} from '~/consts';
 import {LOCALES, DEFAULT_LOCALE, LOCALE_CODES, type Locale} from './locales';
 
 export {LOCALES, DEFAULT_LOCALE, LOCALE_CODES, type Locale};
@@ -145,16 +145,9 @@ export const locale_url = (locale: Locale, path = ''): string => {
 export const format_date = (date: Date, locale: Locale): string =>
     date.toLocaleDateString(LOCALES[locale].date, {year: 'numeric', month: 'long', day: 'numeric'});
 
-/** Main menu, shared by the header and the footer: plain links for now, no dropdowns. */
-export const main_nav = (locale: Locale): {label: string; href: string}[] => {
-    const ui = t(locale);
-    const home = locale_url(locale);
-    return [
-        {label: ui.nav_work, href: `${home}#work`},
-        ...(SHOW_ABOUT ? [{label: ui.nav_meet, href: `${home}#about`}] : []),
-        {label: ui.nav_books, href: `${home}#books`},
-    ];
-};
+/** Main menu, shared by the header (with a dropdown each) and the footer. */
+export const main_nav = (locale: Locale): {section: Section; label: string; href: string}[] =>
+    SECTIONS.map((section) => ({section, label: section_label(locale, section), href: section_url(locale, section)}));
 
 // ── Posts ───────────────────────────────────────────────────────────────
 
@@ -182,30 +175,163 @@ export async function get_post_alternates(post: Post): Promise<Partial<Record<Lo
 export const home_alternates = (): Record<Locale, string> =>
     Object.fromEntries(LOCALE_CODES.map((locale) => [locale, locale_url(locale)])) as Record<Locale, string>;
 
-// ── Homepage statement ─────────────────────────────────────────────────
-// Plain text, plus keywords: dark, bold links.
+// ── Statements ─────────────────────────────────────────────────────────
+// Plain text, plus keywords: dark, bold links. A keyword links to a topic page
+// or to a post, and a post brings its own cover as the small image.
 
-export type StatementPart = string | {keyword: string; href: string};
-
-// The same place as "Work" in the main menu
-const WORK = '#work';
+export type StatementPart = string | {keyword: string; section: Section} | {keyword: string; post: string};
 
 const STATEMENT: Record<Locale, StatementPart[]> = {
     en: [
-        'My ', {keyword: 'work', href: WORK},
+        'My ', {keyword: 'work', section: 'work'},
         ' is driven by a passion for engineering, an obsession with detail, and a constant desire to make things simpler, faster, and better.',
     ],
     de: [
-        'Meine ', {keyword: 'Arbeit', href: WORK},
+        'Meine ', {keyword: 'Arbeit', section: 'work'},
         ' ist geprägt von der Leidenschaft für Technik, der Besessenheit vom Detail und dem ständigen Wunsch, Dinge einfacher, schneller und besser zu machen.',
     ],
     ru: [
-        'Моей ', {keyword: 'работой', href: WORK},
+        'Моей ', {keyword: 'работой', section: 'work'},
         ' движут страсть к инженерному делу, одержимость деталями и постоянное желание делать всё проще, быстрее и лучше.',
     ],
 };
 
 export const statement = (locale: Locale): StatementPart[] => STATEMENT[locale];
+
+// ── Topic pages: Work, Meet Vladimir, Books ────────────────────────────
+
+const SECTION_SLUGS: Record<Section, string> = {work: 'work', meet: 'meet-vladimir', books: 'books'};
+
+export type SectionText = {
+    /** Search results and link previews, also the short text in the menu */
+    description: string;
+    statement: StatementPart[];
+    stories_title: string;
+    /** Link to the page in the menu */
+    explore: string;
+};
+
+const SECTION_TEXT: Record<Locale, Record<Section, SectionText>> = {
+    en: {
+        work: {
+            description: 'Software, infrastructure and open source: what I build and what I learn from it.',
+            statement: [
+                'I build systems that stay fast and easy to maintain, from full-stack apps to ',
+                {keyword: 'cloud infrastructure', post: 'infrastructure-as-code-for-one'},
+                '. Lately I’m working on ', {keyword: 'SCSSLEON', post: 'scssleon-config-driven-css'},
+                ', and I take notes on ', {keyword: 'open source', post: 'notes-from-open-source'}, ' along the way.',
+            ],
+            stories_title: 'Latest from my work',
+            explore: 'Explore work',
+        },
+        meet: {
+            description: 'Who I am, and what more than a decade of building software has taught me.',
+            statement: [
+                'I’m Vladimir, a software engineer. I’ve been building systems for more than a decade, with a few ',
+                {keyword: 'lessons', post: 'lessons-from-a-decade-of-software'},
+                ' to show for it, and now I’m ', {keyword: 'writing again', post: 'why-im-writing-again'},
+                ' to think out loud.',
+            ],
+            stories_title: 'Latest about me',
+            explore: 'Meet Vladimir',
+        },
+        books: {
+            description: 'The books and ideas behind my notes on software and infrastructure.',
+            statement: [
+                'Behind my notes there is usually a book. Here is ',
+                {keyword: 'what I read', post: 'what-i-read-this-year'},
+                ', and how it changed the way I think about work, craft and attention.',
+            ],
+            stories_title: 'Latest on books',
+            explore: 'Explore books',
+        },
+    },
+    de: {
+        work: {
+            description: 'Software, Infrastruktur und Open Source: was ich baue und was ich dabei lerne.',
+            statement: [
+                'Ich baue Systeme, die schnell und gut wartbar bleiben, von Full-Stack-Anwendungen bis zur ',
+                {keyword: 'Cloud-Infrastruktur', post: 'infrastructure-as-code-for-one'},
+                '. Zurzeit arbeite ich an ', {keyword: 'SCSSLEON', post: 'scssleon-config-driven-css'},
+                ' und schreibe nebenbei Notizen über ', {keyword: 'Open Source', post: 'notes-from-open-source'}, '.',
+            ],
+            stories_title: 'Neues aus meiner Arbeit',
+            explore: 'Arbeit entdecken',
+        },
+        meet: {
+            description: 'Wer ich bin und was mich mehr als zehn Jahre Softwareentwicklung gelehrt haben.',
+            statement: [
+                'Ich bin Vladimir, Softwareentwickler. Seit über zehn Jahren baue ich Systeme, habe daraus einige ',
+                {keyword: 'Lehren', post: 'lessons-from-a-decade-of-software'},
+                ' gezogen und ', {keyword: 'schreibe jetzt wieder', post: 'why-im-writing-again'},
+                ', um laut zu denken.',
+            ],
+            stories_title: 'Neues über mich',
+            explore: 'Vladimir kennenlernen',
+        },
+        books: {
+            description: 'Die Bücher und Ideen hinter meinen Notizen über Software und Infrastruktur.',
+            statement: [
+                'Hinter meinen Notizen steckt meistens ein Buch. Hier steht, ',
+                {keyword: 'was ich gelesen habe', post: 'what-i-read-this-year'},
+                ' und wie es mein Denken über Arbeit, Handwerk und Aufmerksamkeit verändert hat.',
+            ],
+            stories_title: 'Neues über Bücher',
+            explore: 'Bücher entdecken',
+        },
+    },
+    ru: {
+        work: {
+            description: 'Программы, инфраструктура и open source: что я создаю и чему при этом учусь.',
+            statement: [
+                'Я строю системы, которые остаются быстрыми и простыми в поддержке, от full-stack-приложений до ',
+                {keyword: 'облачной инфраструктуры', post: 'infrastructure-as-code-for-one'},
+                '. Сейчас работаю над ', {keyword: 'SCSSLEON', post: 'scssleon-config-driven-css'},
+                ' и по ходу дела пишу заметки об ', {keyword: 'open source', post: 'notes-from-open-source'}, '.',
+            ],
+            stories_title: 'Новое о работе',
+            explore: 'Всё о работе',
+        },
+        meet: {
+            description: 'Кто я и чему меня научили больше десяти лет разработки.',
+            statement: [
+                'Я Владимир, инженер-программист. Больше десяти лет строю системы, вынес из этого несколько ',
+                {keyword: 'уроков', post: 'lessons-from-a-decade-of-software'},
+                ' и ', {keyword: 'снова пишу', post: 'why-im-writing-again'}, ', чтобы размышлять вслух.',
+            ],
+            stories_title: 'Новое обо мне',
+            explore: 'Познакомиться',
+        },
+        books: {
+            description: 'Книги и идеи, которые стоят за моими заметками о программировании и инфраструктуре.',
+            statement: [
+                'За моими заметками обычно стоит книга. Здесь о том, ',
+                {keyword: 'что я прочитал', post: 'what-i-read-this-year'},
+                ' и как это изменило моё отношение к работе, ремеслу и вниманию.',
+            ],
+            stories_title: 'Новое о книгах',
+            explore: 'Всё о книгах',
+        },
+    },
+};
+
+export const section_text = (locale: Locale, section: Section): SectionText => SECTION_TEXT[locale][section];
+
+/** The name of a topic page: its title and its label in the menus */
+export const section_label = (locale: Locale, section: Section): string => t(locale)[`nav_${section}`];
+
+export const section_slug = (section: Section): string => SECTION_SLUGS[section];
+
+/** ('de', 'meet') → /de/meet-vladimir/ */
+export const section_url = (locale: Locale, section: Section): string => locale_url(locale, section_slug(section));
+
+/** Locale → URL of a topic page in every language. */
+export const section_alternates = (section: Section): Record<Locale, string> =>
+    Object.fromEntries(LOCALE_CODES.map((locale) => [locale, section_url(locale, section)])) as Record<Locale, string>;
+
+/** Posts of a topic page, newest first. */
+export const get_section_posts = async (locale: Locale, section: Section): Promise<Post[]> =>
+    (await get_posts(locale)).filter((post) => post.data.topics.includes(section));
 
 // ── Homepage intro ─────────────────────────────────────────────────────
 // A paragraph in dark text with quieter asides (note), pastel highlighted links (pill)

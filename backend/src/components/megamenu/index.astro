@@ -1,0 +1,180 @@
+---
+// A mega menu: a button that opens a wide panel, with a text or links on the left and posts on the right.
+// Based on the SCSSLEON megamenu: dropdown.js is its script (copied from the SCSSLEON docs),
+// its styles come from the theme (styles/app.scss, components.megamenu). The panel is as wide as
+// the closest .has-megamenu element.
+//
+// Slots: "trigger" - the button, and anything next to it; default - extra content on the left.
+// Add class="mega-link" to open it on hover too.
+import {Picture} from 'astro:assets';
+import {post_url, t, type Locale, type Post} from '~/i18n';
+
+interface Props {
+    locale: Locale;
+    posts: Post[];
+    class?: string;
+    title?: string;
+    text?: string;
+    /** Link under the text */
+    href?: string;
+    more?: string;
+}
+
+const {locale, posts, class: class_name, title, text, href, more} = Astro.props;
+---
+
+<xii-megamenu class:list={['mega', class_name]}>
+    <slot name="trigger"/>
+    <div class="megamenu">
+        <div class="columns">
+            <div class="intro">
+                {title && <span class="label">{title}</span>}
+                {text && <p class="text serif">{text}</p>}
+                {href && <a href={href} class="more">{more} <span aria-hidden="true">→</span></a>}
+                <slot/>
+            </div>
+            {posts.length > 0 && (
+                <div class="latest">
+                    <span class="label">{t(locale).latest}</span>
+                    <ul class="posts">
+                        {posts.map((post) => (
+                            <li>
+                                <a href={post_url(post)} class="post">
+                                    {post.data.image && (
+                                        <span class="media">
+                                            <Picture src={post.data.image.url} alt="" formats={['avif', 'webp']}
+                                                     widths={[240, 480]} sizes="(min-width: 1024px) 260px, 96px"/>
+                                        </span>
+                                    )}
+                                    <span class="body">
+                                        <span class="category">{post.data.category}</span>
+                                        <span class="headline serif">{post.data.title}</span>
+                                    </span>
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            )}
+        </div>
+    </div>
+</xii-megamenu>
+
+<style lang="scss">
+  @use "sass:string";
+
+  @use "~/styles/app.scss" as app;
+
+  $megamenu: (
+    _subclasses: (
+      // Covers the gap between the bar and the panel, so the mouse can cross it
+      '&::before': (
+        content: "",
+        position: absolute,
+        inset: -0.625rem 0 auto 0,
+        height: 0.625rem,
+      ),
+      '.columns': (
+        display: grid,
+        gap: 1.5rem,
+        _responsive: (
+          lg: (
+            grid-template-columns: 1fr 3fr,
+            gap: 2.5rem,
+          ),
+        ),
+      ),
+      '.text': (
+        margin: 0.75rem 0 1rem 0,
+        font-size: 1.25rem,
+        line-height: 1.4,
+      ),
+      '.more': (
+        font-weight: 600,
+        color: var(--accent),
+        text-decoration: none,
+        _subclasses: (
+          '&:hover': (
+            text-decoration: underline,
+            text-underline-offset: 4px,
+          ),
+        ),
+      ),
+      '.latest': (
+        padding-top: 1.25rem,
+        border-top: string.unquote('1px solid var(--xii-rule)'),
+        _responsive: (
+          lg: (
+            padding-top: 0,
+            border-top: 0,
+          ),
+        ),
+      ),
+      '.posts': (
+        display: grid,
+        gap: 1rem,
+        margin: 0.75rem 0 0 0,
+        padding: 0,
+        list-style: none,
+        _responsive: (
+          lg: (
+            grid-template-columns: repeat(3, 1fr),
+            gap: 1.5rem,
+          ),
+        ),
+      ),
+      '.post': (
+        display: grid,
+        grid-template-columns: 6rem 1fr,
+        gap: 1rem,
+        align-items: start,
+        text-decoration: none,
+        _responsive: (
+          lg: (
+            grid-template-columns: 1fr,
+            gap: 0.75rem,
+          ),
+        ),
+        _subclasses: (
+          '&:hover .headline': (
+            text-decoration: underline,
+            text-decoration-thickness: 1px,
+            text-underline-offset: 0.15em,
+          ),
+        ),
+      ),
+      '.media': (
+        display: block,
+        overflow: hidden,
+        border-radius: 0.25rem,
+        aspect-ratio: string.unquote('3 / 2'),
+        background: var(--paper-alt),
+        _subclasses: (
+          ':global(img)': (
+            display: block,
+            width: 100%,
+            height: 100%,
+            object-fit: cover,
+          ),
+        ),
+      ),
+      '.category': (
+        display: block,
+        margin-bottom: 0.25rem,
+        font-size: 0.75rem,
+        font-weight: 600,
+        letter-spacing: 0.08em,
+        text-transform: uppercase,
+        color: var(--accent),
+      ),
+      '.headline': (
+        display: block,
+        font-size: 1.0625rem,
+        font-weight: 700,
+        line-height: 1.3,
+      ),
+    ),
+  );
+
+  @include app.generate-component($megamenu, '.megamenu', app.$config, app.$theme);
+</style>

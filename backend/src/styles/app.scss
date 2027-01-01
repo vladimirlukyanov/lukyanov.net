@@ -81,7 +81,63 @@
           )
         ),
       ),
-    )
+    ),
+    components : (
+      // SCSSLEON mega menu in the site's colors. Used as .has-megamenu (see components/head):
+      // the panel is as wide as that element, and opens with <xii-megamenu> (components/megamenu).
+      megamenu : (
+        _subclasses : (
+          '& .megamenu' : (
+            --padding: 1.25rem,
+            top: 100%,
+            z-index: 1,
+            margin-top: 0.5rem,
+            border-radius: 0.75rem,
+            color: var(--ink),
+            // Phones: a long menu scrolls by itself
+            max-height: string.unquote('calc(100dvh - var(--xii-header-offset) - 1rem)'),
+            overflow-y: auto,
+            overscroll-behavior: contain,
+            _responsive: (
+              lg: (
+                --padding: 2rem,
+                max-height: none,
+                overflow: visible,
+              ),
+            ),
+            _atrule : (
+              '@media (prefers-reduced-motion: reduce)' : (
+                transition: none,
+              ),
+            ),
+            _colors: (
+              light : (
+                background: var(--paper),
+                border: string.unquote('1px solid var(--xii-rule)'),
+                shadow: string.unquote('0 24px 48px -24px oklch(0 0 0 / 0.3)'),
+              ),
+              dark : (
+                background: var(--paper),
+                border: string.unquote('1px solid var(--xii-rule)'),
+                shadow: string.unquote('0 24px 48px -24px oklch(0 0 0 / 0.6)'),
+              ),
+            ),
+          ),
+          // Open state, set by the script
+          '& xii-megamenu.open > .megamenu' : (
+            display: block,
+            opacity: 1,
+            transform: translateY(0),
+            _atrule : (
+              '@starting-style' : (
+                opacity: 0,
+                transform: translateY(-5px),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
   )
 );
 
