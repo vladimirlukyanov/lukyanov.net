@@ -1,5 +1,5 @@
 ---
-// The picture under the title of a full text (views/category.astro): 16:9, and its own 4:5 crop on phones
+// The picture under the title of a full text (views/category.astro), wider than the text: 16:9, and its own 4:5 crop on phones
 import type {ImageMetadata} from 'astro';
 import {getImage} from 'astro:assets';
 import {picture_sources, PHONE} from '~/lib/picture';
@@ -13,12 +13,12 @@ interface Props {
 const {image, image_phone, alt} = Astro.props;
 const sources = [
     ...await picture_sources(image_phone, [480, image_phone.width], '100vw', PHONE),
-    ...await picture_sources(image, [800, 1280, image.width], '(min-width: 1280px) 1280px, 100vw'),
+    ...await picture_sources(image, [800, 1280, image.width], '(min-width: 1568px) 1536px, 100vw'),
 ];
 const fallback = await getImage({src: image, width: 1280, format: 'jpg'});
 ---
 
-<div class="cover">
+<div class="cover wide">
     <picture>
         {sources.map((source) => <source {...source}/>)}
         <img src={fallback.src} alt={alt} width={image.width} height={image.height} loading="eager" fetchpriority="high"/>
@@ -31,10 +31,9 @@ const fallback = await getImage({src: image, width: 1280, format: 'jpg'});
   @use "~/styles/app.scss" as app;
 
   $cover: (
-    max-width: 80rem,
-    margin: 1.75rem auto 2rem auto,
+    // The width comes from .wide in text.astro
+    margin-block: 1.75rem 2rem,
     overflow: hidden,
-    border-radius: 0.25rem,
     // Keeps its place while the image loads
     background: var(--paper-alt),
     aspect-ratio: string.unquote('4 / 5'),
@@ -44,6 +43,7 @@ const fallback = await getImage({src: image, width: 1280, format: 'jpg'});
       ),
       md: (
         margin-block: 2.25rem 2.75rem,
+        border-radius: 0.25rem,
       ),
     ),
     _subclasses: (

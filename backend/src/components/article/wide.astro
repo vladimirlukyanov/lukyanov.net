@@ -1,0 +1,30 @@
+---
+// Runs wider than the text around it, for pictures in MDX; see text.astro
+---
+
+<figure class="wide picture"><slot/></figure>
+
+<style lang="scss">
+  @use "~/styles/app.scss" as app;
+
+  $picture: (
+    margin-block: 2.5rem,
+    _subclasses: (
+      ':global(p)': (
+        margin: 0,
+      ),
+      ':global(img)': (
+        display: block,
+        width: 100%,
+        height: auto,
+        _responsive: (
+          md: (
+            border-radius: 0.25rem,
+          ),
+        ),
+      ),
+    ),
+  );
+
+  @include app.generate-component($picture, '.picture', app.$config, app.$theme);
+</style>

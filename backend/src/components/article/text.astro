@@ -1,0 +1,128 @@
+---
+// The text of an article: blog posts (views/post.astro) and the long pages (views/category.astro).
+// The text is as wide as the site's container. Anything with the class "wide" directly in it runs
+// wider than the text: the cover (slot "cover"), and in MDX
+//   import Wide from '~/components/article/wide.astro';
+//   <Wide>![Description](./picture.jpg)</Wide>
+interface Props {
+    /** Shows the first paragraph larger and quieter, as an introduction */
+    lead?: boolean;
+}
+
+const {lead = false} = Astro.props;
+---
+
+<div class="article-text">
+    <div class="column">
+        <slot name="cover"/>
+        <div class:list={['content', 'serif', {lead}]}><slot/></div>
+    </div>
+</div>
+
+<style lang="scss">
+  @use "sass:string";
+
+  @use "~/styles/app.scss" as app;
+
+  $text: (
+    // From edge to edge of the page: 100cqw below is that width, without the scrollbar (100vw has it)
+    margin-inline: string.unquote('calc(var(--xii-padding-inline) * -1)'),
+    container-type: inline-size,
+    _subclasses: (
+      '.column': (
+        width: string.unquote('min(100% - var(--xii-padding-inline) * 2, 80rem)'),
+        margin-inline: auto,
+      ),
+      // Phones: from edge to edge. Larger screens: up to 8rem wider than the text on each side
+      ':global(.wide)': (
+        margin-inline: string.unquote('calc((100cqw - 100%) / -2)'),
+        _responsive: (
+          md: (
+            margin-inline: string.unquote('calc((min(100cqw - 2rem, 96rem) - 100%) / -2)'),
+          ),
+        ),
+      ),
+      // The lines are long on large screens, so the letters and the space between lines grow too
+      '.content': (
+        font-size: 1.1875rem,
+        line-height: 1.55,
+        _responsive: (
+          lg: (
+            font-size: 1.3125rem,
+            line-height: 1.65,
+          ),
+          xl: (
+            font-size: 1.5rem,
+            line-height: 1.7,
+          ),
+        ),
+        _subclasses: (
+          ':global(p), :global(li)': (
+            line-height: inherit,
+          ),
+          ':global(> p)': (
+            margin-bottom: 0.9em,
+          ),
+          '&.lead > :global(p:first-child)': (
+            margin-top: 0,
+            font-size: 1.2em,
+            line-height: 1.5,
+            color: var(--ink-muted),
+          ),
+          // Links in the text; the contact button and the stages have their own look
+          ':global(p:not([class]) a)': (
+            color: var(--accent),
+          ),
+          ':global(blockquote)': (
+            margin: 1.75em 0,
+            padding-left: 1.25rem,
+            border-left: string.unquote('3px solid var(--xii-accent)'),
+            font-size: 1.15em,
+            font-style: italic,
+          ),
+          ':global(table)': (
+            width: 100%,
+            margin: 2rem 0,
+            border-collapse: collapse,
+            font-family: string.unquote('system-ui, sans-serif'),
+            font-size: 0.875rem,
+            line-height: 1.4,
+            font-variant-numeric: tabular-nums,
+            _responsive: (
+              md: (
+                font-size: 1rem,
+              ),
+              xl: (
+                font-size: 1.125rem,
+              ),
+            ),
+          ),
+          ':global(th), :global(td)': (
+            padding: 0.75rem 0 0.75rem 0.75rem,
+            border-bottom: string.unquote('1px solid var(--xii-rule)'),
+            vertical-align: top,
+          ),
+          ':global(th)': (
+            font-weight: 600,
+          ),
+          ':global(th:first-child), :global(td:first-child)': (
+            padding-left: 0,
+          ),
+          // Narrow phones: long words break, so the table never gets wider than the page
+          ':global(th), :global(td:first-child)': (
+            hyphens: auto,
+            overflow-wrap: anywhere,
+          ),
+          ':global(td:not(:first-child))': (
+            white-space: nowrap,
+          ),
+          ':global(tbody tr:last-child td)': (
+            border-bottom: 0,
+          ),
+        ),
+      ),
+    ),
+  );
+
+  @include app.generate-component($text, '.article-text', app.$config, app.$theme);
+</style>

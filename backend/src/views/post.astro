@@ -3,6 +3,7 @@
 import {render} from 'astro:content';
 import {Picture} from 'astro:assets';
 
+import Text from '~/components/article/text.astro';
 import LayoutIndex from '~/layouts/index.astro';
 import {category_label, format_date, get_post_alternates, post_locale, t, type Post} from '~/i18n';
 
@@ -29,14 +30,16 @@ const alternates = await get_post_alternates(post);
                 {updated_date && <> · {ui.updated} <time datetime={updated_date.toISOString()} itemprop="dateModified">{format_date(updated_date, locale)}</time></>}
             </p>
         </header>
-        {image && (
-            <div class="media">
-                <Picture src={image.url} alt={image.alt} formats={['avif', 'webp']} widths={[640, 960, 1280, 1600]}
-                         sizes="(min-width: 1280px) 1280px, 100vw" loading="eager" itemprop="image"/>
-            </div>
-        )}
-        <div class="content serif" itemprop="articleBody">
-            <Content/>
+        <div itemprop="articleBody">
+            <Text>
+                {image && (
+                    <div class="media wide" slot="cover">
+                        <Picture src={image.url} alt={image.alt} formats={['avif', 'webp']} widths={[640, 960, 1280, 1600]}
+                                 sizes="(min-width: 1568px) 1536px, 100vw" loading="eager" itemprop="image"/>
+                    </div>
+                )}
+                <Content/>
+            </Text>
         </div>
     </article>
 </LayoutIndex>
@@ -51,12 +54,10 @@ const alternates = await get_post_alternates(post);
     // Room for the fixed header
     padding-block: string.unquote('calc(var(--xii-header-offset) + 3rem) 5rem'),
     _subclasses: (
-      '.intro, .content': (
-        max-width: 44rem,
-        margin-inline: auto,
-      ),
+      // Lined up with the text
       '.intro': (
-        text-align: center,
+        max-width: 80rem,
+        margin-inline: auto,
       ),
       '.title': (
         margin: 0.75rem 0 1.25rem 0,
@@ -78,31 +79,19 @@ const alternates = await get_post_alternates(post);
         color: var(--ink-muted),
       ),
       '.media': (
-        max-width: 80rem,
-        margin: 2.5rem auto,
+        margin-block: 2.5rem,
         overflow: hidden,
-        border-radius: 0.25rem,
+        _responsive: (
+          md: (
+            border-radius: 0.25rem,
+          ),
+        ),
         aspect-ratio: string.unquote('16 / 9'),
         _subclasses: (
           ':global(img)': (
             width: 100%,
             height: 100%,
             object-fit: cover,
-          ),
-        ),
-      ),
-      '.content': (
-        font-size: 1.1875rem,
-        _subclasses: (
-          ':global(blockquote)': (
-            margin: 2rem 0,
-            padding-left: 1.25rem,
-            border-left: string.unquote('3px solid var(--xii-accent)'),
-            font-size: 1.375rem,
-            font-style: italic,
-          ),
-          ':global(a)': (
-            color: var(--accent),
           ),
         ),
       ),
