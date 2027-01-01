@@ -1,0 +1,45 @@
+---
+# The title and description are in src/i18n (CATEGORY_TEXT). The first paragraph is shown larger.
+updated_date: 2027-01-01
+---
+import ContactLink from '~/components/article/contact-link.astro';
+
+Imagine you run an online store. You hire a developer to add a filter so customers can find parts that fit their car. A few days later, you’re discussing the cost of rebuilding the entire website.
+
+What happened to the filter?
+
+I’ve seen projects stall because the next developer was unfamiliar with the tools the first one chose. I understand the temptation to start over. Give me a blank page and I know exactly what I’d like to use. But if the only thing wrong with your website is that I’d have built it differently, why should you pay for a rewrite?
+
+## Before I write any code
+
+For that parts store, I’d want to sit down with the person who adds products to the catalog. I’d ask them to pick a part that fits several cars and show me how they enter it.
+
+Maybe the store already knows which models and years each part fits. Great. We can use that information to build the filter. Or maybe those details live in a paragraph that someone types by hand for every product. In that case, we have a different problem. We need a reliable way to record which parts fit which cars, and someone has to go through the existing catalog.
+
+That short conversation can change the estimate more than my choice of framework ever will.
+
+## Give me a blank page, though…
+
+I’ll usually reach for [Astro](https://astro.build/). It’s what I enjoy working with every day, especially for websites with a lot of articles, guides, or product pages.
+
+Take the page you’re reading. Your browser needs very little to display these words. A vehicle selector, on the other hand, has some work to do. Choose a make and the list of models should change. Astro lets me add JavaScript where that interaction happens and keep the rest of the page simple.
+
+I also like what happens on my side of the screen. Astro uses [Vite](https://vite.dev/), so I can see changes almost as soon as I make them. And when I want to put a working example inside an article, I can use MDX to drop it right into the text.
+
+For servers, I usually choose Linux. I’m comfortable maintaining it, and for most websites I work on, I see little reason to add the expense of a Windows Server license. If your business depends on Windows software, that changes the calculation.
+
+My own desk is a little more eclectic. I love working on a MacBook. I’d also be perfectly happy with a Linux laptop with plenty of memory and a fast processor. The devices I’d miss most are the phones. An emulator is handy, but try using that vehicle selector with one hand on an iPhone or an Android phone. You’ll quickly find out whether the button is in the right place.
+
+## The next person who opens the project
+
+When I work alone on my own projects, I’m free to experiment. When I join your team, I want to know how you already do things. If you have a standard way to build, test, and release a feature, that’s where I’ll start.
+
+AI is making it easier to find my way around unfamiliar code. I’m curious how much easier it’ll be to take over a project from another developer. But there’s a limit to what anyone can learn by reading the code.
+
+Suppose a customer selects their car and a part disappears from the results. Does that mean it won’t fit, or has nobody checked yet?
+
+Your parts specialist probably knows the difference. Your customer would appreciate knowing it, too. And the next developer deserves a few lines explaining what we decided and why.
+
+That’s the part of my work I expect to keep doing, whatever tools I’m using a few years from now. Sit down with the people who know the business. Ask them to show me how it works. Then make sure what we build makes just as much sense to the person on the other side of the screen.
+
+<ContactLink locale="en"/>

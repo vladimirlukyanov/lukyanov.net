@@ -476,7 +476,7 @@ const CATEGORY_LABELS: Record<Locale, Record<Category, string>> = {
         books: 'Books',
         freelancing: 'Freelancing',
         'how-i-work': 'How I work',
-        technology: 'Technology',
+        technology: 'How I choose technology',
         experiments: 'Experiments',
         'things-i-love': 'Things I love',
     },
@@ -489,7 +489,7 @@ const CATEGORY_LABELS: Record<Locale, Record<Category, string>> = {
         books: 'Bücher',
         freelancing: 'Freelancing',
         'how-i-work': 'So arbeite ich',
-        technology: 'Technologie',
+        technology: 'So wähle ich Technologien aus',
         experiments: 'Experimente',
         'things-i-love': 'Was ich liebe',
     },
@@ -502,7 +502,7 @@ const CATEGORY_LABELS: Record<Locale, Record<Category, string>> = {
         books: 'Книги',
         freelancing: 'Фриланс',
         'how-i-work': 'Как я работаю',
-        technology: 'Технологии',
+        technology: 'Как я выбираю технологии',
         experiments: 'Эксперименты',
         'things-i-love': 'Что я люблю',
     },
@@ -532,9 +532,8 @@ const CATEGORY_TEXT: Record<Locale, Record<PageCategory, CategoryText>> = {
             image_alt: 'An illustration of a sketch becoming a website. On the left, a hand draws a page on graph paper with an orange pencil. On the right, another hand places a branch of oranges on the finished page. A hot-air balloon and a bee float above.',
         },
         technology: {
-            title: 'My thoughts on technology',
-            description: 'Where technology is headed, from AI to the web.',
-            intro: 'Software keeps changing, and so do the questions around it. This is where I write about where technology is headed, from AI to the web.',
+            title: 'How I choose technology',
+            description: 'Why I start with the people who know the business, when a rewrite isn’t worth paying for, and what I reach for when I get a blank page.',
         },
         experiments: {
             title: 'My experiments',
@@ -559,9 +558,8 @@ const CATEGORY_TEXT: Record<Locale, Record<PageCategory, CategoryText>> = {
             image_alt: 'Illustration: Aus einer Skizze wird eine Website. Links zeichnet eine Hand mit einem orangefarbenen Bleistift eine Seite auf kariertes Papier, rechts legt eine andere Hand einen Orangenzweig auf die fertige Seite. Darüber schweben ein Heißluftballon und eine Biene.',
         },
         technology: {
-            title: 'Meine Gedanken zur Technologie',
-            description: 'Wohin sich Technologie entwickelt, von KI bis zum Web.',
-            intro: 'Software verändert sich ständig, und mit ihr die Fragen, die sie aufwirft. Hier schreibe ich darüber, wohin sich Technologie entwickelt, von KI bis zum Web.',
+            title: 'So wähle ich Technologien aus',
+            description: 'Warum ich bei den Menschen anfange, die das Geschäft kennen, wann sich ein Neubau nicht lohnt und wozu ich greife, wenn ich ein leeres Blatt bekomme.',
         },
         experiments: {
             title: 'Meine Experimente',
@@ -586,9 +584,8 @@ const CATEGORY_TEXT: Record<Locale, Record<PageCategory, CategoryText>> = {
             image_alt: 'Иллюстрация: набросок превращается в сайт. Слева рука рисует страницу оранжевым карандашом на бумаге в клетку, справа другая рука кладёт ветку с апельсинами на готовую страницу. Над ними воздушный шар и пчела.',
         },
         technology: {
-            title: 'Мои мысли о технологиях',
-            description: 'Куда движутся технологии: от ИИ до веба.',
-            intro: 'Программы постоянно меняются, а вместе с ними и вопросы вокруг них. Здесь я пишу о том, куда движутся технологии: от ИИ до веба.',
+            title: 'Как я выбираю технологии',
+            description: 'Почему я начинаю с людей, которые знают бизнес, когда не стоит платить за переделку и что я беру, когда передо мной чистый лист.',
         },
         experiments: {
             title: 'Мои эксперименты',
