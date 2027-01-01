@@ -79,8 +79,7 @@ const {title, href, current, links, images, sizes} = Astro.props;
       ),
       lg: (
         min-height: 24rem,
-        // 1px less than the panel, which has a border of 1px
-        border-radius: string.unquote('calc(0.75rem - 1px)'),
+        border-radius: 0.75rem,
       ),
     ),
     _subclasses: (

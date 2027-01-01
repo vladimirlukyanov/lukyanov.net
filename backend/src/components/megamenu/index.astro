@@ -86,9 +86,11 @@ const {locale, posts = [], class: class_name, title, text, href, more, images, l
         inset: -0.625rem 0 auto 0,
         height: 0.625rem,
       ),
-      // The photo goes to the edges
+      // The photo goes to the edges, without the panel's outline: a light line around it stands out too much
       '&.photo': (
         --padding: 0,
+        border: 0,
+        background: transparent,
       ),
       '.columns': (
         display: grid,
