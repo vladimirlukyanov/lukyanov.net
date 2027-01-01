@@ -134,20 +134,24 @@ const fallback = await getImage({src: cover_wide, format: 'jpg', width: 1280});
 
   @use "~/styles/app.scss" as app;
 
-  // Same frame as the hero of the topic pages
+  // Edge to edge on phones; from sm on, the same frame as the hero of the topic pages
   $home-video: (
     // Starts at the top of the page, under the fixed header
-    padding-inline: var(--padding-inline),
+    _responsive: (
+      sm: (
+        padding-inline: var(--padding-inline),
+      ),
+    ),
     _subclasses: (
       '.frame': (
         position: relative,
         display: block,
         overflow: hidden,
-        border-radius: 0.25rem,
         background: oklch(0.2 0.02 230),
         aspect-ratio: string.unquote('4 / 5'),
         _responsive: (
           sm: (
+            border-radius: 0.25rem,
             aspect-ratio: string.unquote('16 / 9'),
           ),
           xl: (
