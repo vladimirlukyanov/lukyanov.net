@@ -6,8 +6,9 @@ import LayoutIndex from '~/layouts/index.astro';
 import Hero from '~/components/homepage/hero/index.astro';
 import Statement from '~/components/homepage/statement/index.astro';
 import Stories from '~/components/homepage/stories/index.astro';
-// Placeholders: replace the files to change the images (2:1, at least 1600px wide)
 import image_work from '~/assets/hero-work.jpg';
+import image_work_phone from '~/assets/hero-work-phone.jpg'; // 4:5 crop of hero-work.jpg
+// Placeholders: replace the files to change the images (2:1, ideally 2560px wide)
 import image_meet from '~/assets/hero-meet.jpg';
 import image_books from '~/assets/hero-books.jpg';
 import type {Section} from '~/consts';
@@ -18,17 +19,21 @@ interface Props {
     locale: Locale;
 }
 
-const IMAGES: Record<Section, ImageMetadata> = {work: image_work, meet: image_meet, books: image_books};
+const IMAGES: Record<Section, {image: ImageMetadata; image_phone?: ImageMetadata}> = {
+    work: {image: image_work, image_phone: image_work_phone},
+    meet: {image: image_meet},
+    books: {image: image_books},
+};
 
 const {section, locale} = Astro.props;
 const title = section_label(locale, section);
-const {description, statement, stories_title} = section_text(locale, section);
+const {description, statement, stories_title, image_alt} = section_text(locale, section);
 const posts = await get_section_posts(locale, section);
 ---
 
 <LayoutIndex locale={locale} alternates={section_alternates(section)} title={`${title} | ${t(locale).site_title}`}
              description={description}>
-    <Hero title={title} image={IMAGES[section]} locale={locale}/>
+    <Hero title={title} {...IMAGES[section]} image_alt={image_alt} locale={locale}/>
     <Statement parts={statement} locale={locale}/>
     <Stories posts={posts} locale={locale} title={stories_title}/>
 </LayoutIndex>

@@ -9,7 +9,8 @@ CACHE_CONTROL := 31536000
 
 include .env
 
-BUILD := npm i -f --no-audit --no-fund && npm run build
+# Takes the latest local astro-kompressor (see compose.yaml), then builds
+BUILD := rm -rf node_modules/@nulllogic/astro-kompressor && npm i -f --no-audit --no-fund && npm run build
 
 cloud:
 	@echo "[Applying TerraForm]"

@@ -5,6 +5,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 import {defineConfig} from 'astro/config';
+import kompressor from '@nulllogic/astro-kompressor';
 
 import {indexNow} from './src/lib/integration';
 import {LOCALE_CODES, DEFAULT_LOCALE} from './src/i18n/locales.ts';
@@ -43,6 +44,21 @@ export default defineConfig({
         defaultLocale: DEFAULT_LOCALE,
         locales: Object.fromEntries(LOCALE_CODES.map((locale) => [locale, locale])),
       },
+    }),
+    // Images: imgproxy (live in dev; in build, files in _astro/images/, so they get the same
+    // one-year cache as the rest of _astro). SVG: SVGO on the SVG files of the build
+    kompressor({
+      images: {
+        imgproxy: {
+          url: process.env.IMGPROXY_URL ?? 'http://imgproxy:8080',
+          publicUrl: process.env.IMGPROXY_PUBLIC_URL ?? 'http://localhost:8092',
+        },
+        cdn: {
+          url: '/_astro/images',
+          outDir: './dist/_astro/images',
+        },
+      },
+      svg: true,
     }),
     // indexNow({
     //   key: process.env.INDEXNOW_KEY,

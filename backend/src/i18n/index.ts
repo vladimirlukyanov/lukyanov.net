@@ -214,6 +214,8 @@ const SECTION_SLUGS: Record<Section, string> = {work: 'work', meet: 'meet-vladim
 export type SectionText = {
     /** Search results and link previews, also the short text in the menu */
     description: string;
+    /** What the image at the top shows, for screen readers */
+    image_alt?: string;
     statement: StatementPart[];
     stories_title: string;
     /** Link to the page in the menu */
@@ -231,6 +233,7 @@ const SECTION_TEXT: Record<Locale, Record<Section, SectionText>> = {
                 ', and I take notes on ', {keyword: 'open source', post: 'notes-from-open-source'}, ' along the way.',
             ],
             stories_title: 'Latest from my work',
+            image_alt: 'Collage: a man in a patterned tracksuit looks up, surrounded by formulas, a wireframe torus, a microchip, mountains and cactus flowers',
             explore: 'Explore work',
         },
         meet: {
@@ -265,6 +268,7 @@ const SECTION_TEXT: Record<Locale, Record<Section, SectionText>> = {
                 ' und schreibe nebenbei Notizen über ', {keyword: 'Open Source', post: 'notes-from-open-source'}, '.',
             ],
             stories_title: 'Neues aus meiner Arbeit',
+            image_alt: 'Collage: Ein Mann in gemusterter Trainingsjacke blickt nach oben, umgeben von Formeln, einem Drahtgitter-Torus, einem Mikrochip, Bergen und Kaktusblüten',
             explore: 'Arbeit entdecken',
         },
         meet: {
@@ -299,6 +303,7 @@ const SECTION_TEXT: Record<Locale, Record<Section, SectionText>> = {
                 ' и по ходу дела пишу заметки об ', {keyword: 'open source', post: 'notes-from-open-source'}, '.',
             ],
             stories_title: 'Новое о работе',
+            image_alt: 'Коллаж: мужчина в узорчатой спортивной куртке смотрит вверх, вокруг формулы, каркасный тор, микрочип, горы и цветы кактуса',
             explore: 'Всё о работе',
         },
         meet: {
