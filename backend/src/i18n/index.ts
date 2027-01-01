@@ -341,13 +341,13 @@ const SECTION_TEXT: Record<Locale, Record<Section, SectionText>> = {
             explore: 'Explore work',
         },
         meet: {
-            description: 'My freelance journey, how I work, where technology is headed, my experiments and the things that inspire me.',
+            description: 'My freelance journey, how I work, where technology is headed, my open source projects and the things that inspire me.',
             statement: [
                 'Read about ', {keyword: 'my freelance journey', category: 'freelancing'},
                 ', explore the ', {keyword: 'projects I’ve built', section: 'work', image: 'projects'},
                 ', and discover ', {keyword: 'how I work', category: 'how-i-work'},
                 '. I also write about ', {keyword: 'where technology is headed', category: 'technology'},
-                ', document ', {keyword: 'my experiments', category: 'experiments'},
+                ', share my ', {keyword: 'open source projects', category: 'open-source'},
                 ', and collect ', {keyword: 'things that inspire me', category: 'things-i-love'}, '.',
             ],
             stories_title: 'Latest about me',
@@ -379,14 +379,14 @@ const SECTION_TEXT: Record<Locale, Record<Section, SectionText>> = {
             explore: 'Arbeit entdecken',
         },
         meet: {
-            description: 'Mein Weg als Freelancer, wie ich arbeite, wohin sich Technologie entwickelt, meine Experimente und was mich inspiriert.',
+            description: 'Mein Weg als Freelancer, wie ich arbeite, wohin sich Technologie entwickelt, meine Open-Source-Projekte und was mich inspiriert.',
             statement: [
                 'Lies über ', {keyword: 'meinen Weg als Freelancer', category: 'freelancing'},
                 ', entdecke ', {keyword: 'meine Projekte', section: 'work', image: 'projects'},
                 ' und erfahre, ', {keyword: 'wie ich arbeite', category: 'how-i-work'},
                 '. Ich schreibe auch darüber, ', {keyword: 'wohin sich Technologie entwickelt', category: 'technology'},
-                ', halte ', {keyword: 'meine Experimente', category: 'experiments'},
-                ' fest und sammle ', {keyword: 'Dinge, die mich inspirieren', category: 'things-i-love'}, '.',
+                ', teile ', {keyword: 'meinen Code als Open Source', category: 'open-source'},
+                ' und sammle ', {keyword: 'Dinge, die mich inspirieren', category: 'things-i-love'}, '.',
             ],
             stories_title: 'Neues über mich',
             image_alt: 'Collage: Porträt von Vladimir vor einer orangefarbenen Sonne, dazu Berge im Nebel, eine Wachtel auf einem Stapel alter Bücher, ein Kompass, eine Biene und ein Orangenbäumchen',
@@ -417,13 +417,13 @@ const SECTION_TEXT: Record<Locale, Record<Section, SectionText>> = {
             explore: 'Всё о работе',
         },
         meet: {
-            description: 'Мой путь во фрилансе, как я работаю, куда движутся технологии, мои эксперименты и то, что меня вдохновляет.',
+            description: 'Мой путь во фрилансе, как я работаю, куда движутся технологии, мои open-source-проекты и то, что меня вдохновляет.',
             statement: [
                 'Здесь можно прочитать про ', {keyword: 'мой путь во фрилансе', category: 'freelancing'},
                 ', посмотреть ', {keyword: 'мои проекты', section: 'work', image: 'projects'},
                 ' и понять, ', {keyword: 'как я работаю', category: 'how-i-work'},
                 '. Ещё я пишу о том, ', {keyword: 'куда движутся технологии', category: 'technology'},
-                ', описываю ', {keyword: 'свои эксперименты', category: 'experiments'},
+                ', делюсь своим ', {keyword: 'открытым кодом', category: 'open-source'},
                 ' и собираю ', {keyword: 'то, что меня вдохновляет', category: 'things-i-love'}, '.',
             ],
             stories_title: 'Новое обо мне',
@@ -477,7 +477,6 @@ const CATEGORY_LABELS: Record<Locale, Record<Category, string>> = {
         freelancing: 'Freelancing',
         'how-i-work': 'How I work',
         technology: 'How I choose technology',
-        experiments: 'Experiments',
         'things-i-love': 'Things I love',
     },
     de: {
@@ -490,7 +489,6 @@ const CATEGORY_LABELS: Record<Locale, Record<Category, string>> = {
         freelancing: 'Freelancing',
         'how-i-work': 'So arbeite ich',
         technology: 'So wähle ich Technologien aus',
-        experiments: 'Experimente',
         'things-i-love': 'Was ich liebe',
     },
     ru: {
@@ -503,7 +501,6 @@ const CATEGORY_LABELS: Record<Locale, Record<Category, string>> = {
         freelancing: 'Фриланс',
         'how-i-work': 'Как я работаю',
         technology: 'Как я выбираю технологии',
-        experiments: 'Эксперименты',
         'things-i-love': 'Что я люблю',
     },
 };
@@ -536,10 +533,10 @@ const CATEGORY_TEXT: Record<Locale, Record<PageCategory, CategoryText>> = {
             description: 'Why I start with the people who know the business, when a rewrite isn’t worth paying for, and what I reach for when I get a blank page.',
             image_alt: 'An illustration of a man with a phone in his hands, sitting on top of a laptop. The laptop and a large phone beside it show the same page about a spotted moth. Around them are big green leaves, red blossoms, a green bird and a moth in flight.',
         },
-        experiments: {
-            title: 'My experiments',
-            description: 'Experiments, prototypes and occasional failures that come out of following my curiosity.',
-            intro: 'Some of my projects begin with a client request. Others begin with a question I can’t quite leave alone. This is where I keep the experiments, prototypes and occasional failures that come out of following my curiosity.',
+        'open-source': {
+            title: 'Open source',
+            description: 'Tools I built for my own websites and shared: a CSS framework, smaller images and website hosting.',
+            intro: 'This website runs on a few tools I built myself and then shared. SCSSLEON handles the styles, astro-kompressor makes the images smaller, and a Terraform module sets up the hosting. The code is public, so you can read it, use it in your own project, or tell me what’s broken.',
         },
         'things-i-love': {
             title: 'Things I love',
@@ -563,10 +560,10 @@ const CATEGORY_TEXT: Record<Locale, Record<PageCategory, CategoryText>> = {
             description: 'Warum ich bei den Menschen anfange, die das Geschäft kennen, wann sich ein Neubau nicht lohnt und wozu ich greife, wenn ich ein leeres Blatt bekomme.',
             image_alt: 'Illustration: Ein Mann mit einem Telefon in den Händen sitzt auf einem Laptop. Der Laptop und ein großes Telefon daneben zeigen dieselbe Seite über einen gefleckten Nachtfalter. Ringsum große grüne Blätter, rote Blüten, ein grüner Vogel und ein fliegender Falter.',
         },
-        experiments: {
-            title: 'Meine Experimente',
-            description: 'Experimente, Prototypen und gelegentliche Fehlschläge, die aus meiner Neugier entstehen.',
-            intro: 'Manche meiner Projekte beginnen mit einem Kundenauftrag. Andere beginnen mit einer Frage, die mich nicht loslässt. Hier sammle ich die Experimente, Prototypen und gelegentlichen Fehlschläge, die entstehen, wenn ich meiner Neugier folge.',
+        'open-source': {
+            title: 'Open Source',
+            description: 'Werkzeuge, die ich für meine eigenen Websites gebaut und veröffentlicht habe: ein CSS-Framework, kleinere Bilder und Website-Hosting.',
+            intro: 'Diese Website läuft mit ein paar Werkzeugen, die ich selbst gebaut und dann veröffentlicht habe. SCSSLEON kümmert sich um das Aussehen, astro-kompressor macht die Bilder kleiner, und ein Terraform-Modul richtet das Hosting ein. Der Code ist öffentlich: Du kannst ihn lesen, in deinem eigenen Projekt verwenden oder mir sagen, was nicht funktioniert.',
         },
         'things-i-love': {
             title: 'Was ich liebe',
@@ -590,10 +587,10 @@ const CATEGORY_TEXT: Record<Locale, Record<PageCategory, CategoryText>> = {
             description: 'Почему я начинаю с людей, которые знают бизнес, когда не стоит платить за переделку и что я беру, когда передо мной чистый лист.',
             image_alt: 'Иллюстрация: мужчина с телефоном в руках сидит на крышке ноутбука. На ноутбуке и на большом телефоне рядом открыта одна и та же страница о пятнистом мотыльке. Вокруг большие зелёные листья, красные цветы, зелёная птица и летящий мотылёк.',
         },
-        experiments: {
-            title: 'Мои эксперименты',
-            description: 'Эксперименты, прототипы и случайные неудачи, которые рождаются из любопытства.',
-            intro: 'Одни мои проекты начинаются с запроса клиента. Другие начинаются с вопроса, который не даёт мне покоя. Здесь я собираю эксперименты, прототипы и случайные неудачи, которые появляются, когда я следую за своим любопытством.',
+        'open-source': {
+            title: 'Open source',
+            description: 'Инструменты, которые я сделал для своих сайтов и выложил в открытый доступ: CSS-фреймворк, сжатие изображений и хостинг сайта.',
+            intro: 'Этот сайт работает на нескольких инструментах, которые я сделал сам, а потом выложил в открытый доступ. SCSSLEON отвечает за стили, astro-kompressor уменьшает изображения, а модуль Terraform настраивает хостинг. Код открыт: его можно читать, использовать в своём проекте или написать мне, что сломалось.',
         },
         'things-i-love': {
             title: 'Что я люблю',

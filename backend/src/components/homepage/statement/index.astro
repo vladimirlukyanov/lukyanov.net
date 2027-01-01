@@ -14,7 +14,7 @@ import projects from '~/assets/statement/projects.jpg';
 import freelancing from '~/assets/statement/freelancing.jpg';
 import how_i_work from '~/assets/statement/how-i-work.jpg';
 import technology from '~/assets/statement/technology.jpg';
-import experiments from '~/assets/statement/experiments.jpg';
+import open_source from '~/assets/statement/open-source.jpg';
 import things_i_love from '~/assets/statement/things-i-love.jpg';
 import {SECTIONS, SECTION_CATEGORIES, type PageCategory} from '~/consts';
 import {category_url, get_posts, post_slug, post_url, section_url, type Locale, type StatementPart} from '~/i18n';
@@ -25,7 +25,7 @@ interface Props {
 }
 
 const IMAGES: Record<PageCategory | 'projects', ImageMetadata> = {
-    projects, freelancing, technology, experiments,
+    projects, freelancing, technology, 'open-source': open_source,
     'how-i-work': how_i_work,
     'things-i-love': things_i_love,
 };

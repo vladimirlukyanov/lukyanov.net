@@ -34,7 +34,7 @@ export type Section = typeof SECTIONS[number];
 // The names are in src/i18n (CATEGORY_LABELS).
 export const CATEGORIES = [
     'development', 'infrastructure', 'open-source', 'career', 'personal', 'books',
-    'freelancing', 'how-i-work', 'technology', 'experiments', 'things-i-love',
+    'freelancing', 'how-i-work', 'technology', 'things-i-love',
 ] as const;
 export type Category = typeof CATEGORIES[number];
 
@@ -43,7 +43,7 @@ export type Category = typeof CATEGORIES[number];
 // The key is also the URL. Each one needs a text in src/i18n (CATEGORY_TEXT).
 export const SECTION_CATEGORIES = {
     work: [],
-    meet: ['freelancing', 'how-i-work', 'technology', 'experiments', 'things-i-love'],
+    meet: ['freelancing', 'how-i-work', 'technology', 'open-source', 'things-i-love'],
     books: [],
 } as const satisfies Record<Section, readonly Category[]>;
 export type PageCategory = typeof SECTION_CATEGORIES[Section][number];

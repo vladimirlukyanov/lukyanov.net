@@ -29,6 +29,12 @@ export default defineConfig({
       prefixDefaultLocale: false,
     },
   },
+  // Pages that moved. S3 can't redirect by itself, so the build writes a small page at the old address
+  // that sends the visitor on and names the new address for search engines
+  redirects: Object.fromEntries(LOCALE_CODES.map((locale) => {
+    const meet = `${locale === DEFAULT_LOCALE ? '' : `/${locale}`}/meet-vladimir`;
+    return [`${meet}/experiments`, `${meet}/open-source/`];
+  })),
   server: {
     host: true,
   },
