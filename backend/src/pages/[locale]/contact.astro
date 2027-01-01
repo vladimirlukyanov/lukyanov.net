@@ -1,0 +1,10 @@
+---
+import ContactView from '~/views/contact.astro';
+import {DEFAULT_LOCALE, LOCALE_CODES, type Locale} from '~/i18n';
+
+// /de/contact/, /ru/contact/
+export const getStaticPaths = () =>
+    LOCALE_CODES.filter((locale) => locale !== DEFAULT_LOCALE).map((locale) => ({params: {locale}}));
+---
+
+<ContactView locale={Astro.params.locale as Locale}/>

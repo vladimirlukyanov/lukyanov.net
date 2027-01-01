@@ -7,7 +7,7 @@ export const SOCIAL_LINKS = [
     {title: 'Instagram', url: 'https://www.instagram.com/lukyanov.vladimir/', icon: 'instagram'},
 ] as const;
 
-// Shown as a "Contact" link in the footer when set, e.g. 'hello@example.com'
+// First on the Contact page when set, e.g. 'hello@example.com'
 export const CONTACT_EMAIL = '';
 
 // Topic pages in the main menu, in menu order. Their text lives in src/i18n (SECTION_TEXT).
@@ -18,6 +18,8 @@ export type Section = typeof SECTIONS[number];
 // Legal pages, linked in the footer. Their text lives in src/content/legal/<slug>.
 export const LEGAL_SLUGS = ['privacy-policy', 'terms-of-use'] as const;
 export type LegalSlug = typeof LEGAL_SLUGS[number];
+
+export const CONTACT_SLUG = 'contact';
 
 // "About me" on the homepage, hidden for now. true brings back the section
 // and the "work with me" line in the intro that links to it.

@@ -3,7 +3,7 @@
 // Routes: pages/[slug].astro (English), pages/[locale]/[slug].astro
 import {render} from 'astro:content';
 import LayoutIndex from '~/layouts/index.astro';
-import {format_date, legal_alternates, legal_locale, legal_slug, t, type LegalPage} from '~/i18n';
+import {format_date, legal_locale, legal_slug, page_alternates, t, type LegalPage} from '~/i18n';
 
 interface Props {
     page: LegalPage;
@@ -16,7 +16,7 @@ const {title, description, updated_date} = page.data;
 const {Content} = await render(page);
 ---
 
-<LayoutIndex locale={locale} alternates={legal_alternates(legal_slug(page))} title={`${title} | ${ui.site_title}`}
+<LayoutIndex locale={locale} alternates={page_alternates(legal_slug(page))} title={`${title} | ${ui.site_title}`}
              description={description}>
     <article class="legal">
         <header class="intro">
