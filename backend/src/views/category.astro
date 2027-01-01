@@ -1,11 +1,13 @@
 ---
-// One category under its topic page, /meet-vladimir/freelancing/: an introduction, its posts, links to the other ones.
+// One category under its topic page, /meet-vladimir/freelancing/: an introduction or a full text (content/pages),
+// its posts, links to the other ones.
 // Routes: pages/[section]/[category].astro (English), pages/[locale]/[section]/[category].astro
+import {render} from 'astro:content';
 import LayoutIndex from '~/layouts/index.astro';
 import Stories from '~/components/homepage/stories/index.astro';
 import {SECTION_CATEGORIES, type PageCategory, type Section} from '~/consts';
 import {
-    category_alternates, category_text, category_url, get_category_posts, section_label, section_url, t, type Locale,
+    category_alternates, category_text, category_url, get_category_page, get_category_posts, section_label, section_url, t, type Locale,
 } from '~/i18n';
 
 interface Props {
@@ -19,17 +21,23 @@ const ui = t(locale);
 const parent = section_label(locale, section);
 const {title, description, intro} = category_text(locale, category);
 const posts = await get_category_posts(locale, category);
+const page = await get_category_page(locale, category);
+const Content = page && (await render(page)).Content;
 const others = SECTION_CATEGORIES[section].filter((other) => other !== category);
 ---
 
 <LayoutIndex locale={locale} alternates={category_alternates(section, category)}
              title={`${title} | ${parent} | ${ui.site_title}`} description={description}>
-    <div class="category">
+    <div class:list={['category', {article: Content}]}>
         <div class="container xl">
             <a href={section_url(locale, section)} class="parent label">{parent}</a>
             <h1 class="title serif">{title}</h1>
-            <p class="lead serif">{intro}</p>
-            {posts.length === 0 && <p class="empty">{ui.no_stories_yet}</p>}
+            {Content ? <div class="content serif"><Content/></div> : (
+                <>
+                    <p class="lead serif">{intro}</p>
+                    {posts.length === 0 && <p class="empty">{ui.no_stories_yet}</p>}
+                </>
+            )}
         </div>
     </div>
     <Stories posts={posts} locale={locale} title={ui.nav_stories}/>
@@ -79,6 +87,65 @@ const others = SECTION_CATEGORIES[section].filter((other) => other !== category)
         font-size: clamp(1.1875rem, 1.1rem + 0.35vw, 1.375rem),
         line-height: 1.55,
         color: var(--ink-muted),
+      ),
+      // A full text: one column in the middle, as on posts
+      '&.article .container': (
+        max-width: 44rem,
+        padding-inline: 0,
+      ),
+      '.content': (
+        font-size: 1.1875rem,
+        _subclasses: (
+          ':global(> p:first-child)': (
+            margin-top: 0,
+            font-size: clamp(1.1875rem, 1.1rem + 0.35vw, 1.375rem),
+            line-height: 1.55,
+            color: var(--ink-muted),
+          ),
+          ':global(blockquote)': (
+            margin: 2rem 0,
+            padding-left: 1.25rem,
+            border-left: string.unquote('3px solid var(--xii-accent)'),
+            font-size: 1.375rem,
+            font-style: italic,
+          ),
+          ':global(table)': (
+            width: 100%,
+            margin: 2rem 0,
+            border-collapse: collapse,
+            font-family: string.unquote('system-ui, sans-serif'),
+            font-size: 0.875rem,
+            line-height: 1.4,
+            font-variant-numeric: tabular-nums,
+            _responsive: (
+              md: (
+                font-size: 1rem,
+              ),
+            ),
+          ),
+          ':global(th), :global(td)': (
+            padding: 0.75rem 0 0.75rem 0.75rem,
+            border-bottom: string.unquote('1px solid var(--xii-rule)'),
+            vertical-align: top,
+          ),
+          ':global(th)': (
+            font-weight: 600,
+          ),
+          ':global(th:first-child), :global(td:first-child)': (
+            padding-left: 0,
+          ),
+          // Narrow phones: long words break, so the table never gets wider than the page
+          ':global(th), :global(td:first-child)': (
+            hyphens: auto,
+            overflow-wrap: anywhere,
+          ),
+          ':global(td:not(:first-child))': (
+            white-space: nowrap,
+          ),
+          ':global(tbody tr:last-child td)': (
+            border-bottom: 0,
+          ),
+        ),
       ),
       '.empty': (
         margin: 1.5rem 0 0 0,

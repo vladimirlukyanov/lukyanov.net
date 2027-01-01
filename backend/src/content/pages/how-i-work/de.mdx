@@ -1,0 +1,282 @@
+---
+# The title and description are in src/i18n (CATEGORY_TEXT). The first paragraph is shown larger.
+updated_date: 2027-01-01
+---
+import ContactLink from '~/components/article/contact-link.astro';
+import EstimateChart from '~/components/article/estimate-chart.astro';
+import Stages from '~/components/article/stages.astro';
+
+Jedes Projekt beginnt mit einem Gespräch.
+
+Vielleicht hast du eine ausführliche Spezifikation, ein paar Skizzen, ein bestehendes Produkt, das besser werden soll, oder einfach eine Idee, über die du schon eine Weile nachdenkst.
+
+Das alles sind sehr gute Ausgangspunkte.
+
+Im Laufe der Jahre habe ich gelernt, dass einige der wichtigsten Entscheidungen in der Softwareentwicklung fallen, lange bevor die erste Zeile Code geschrieben ist.
+
+Deshalb nehme ich mir gern etwas Zeit, um dich, dein Unternehmen und das Problem kennenzulernen, das wir gemeinsam lösen wollen.
+
+{/* TODO, picture from Vladimir: Illustration — From a rough sketch to a finished digital product */}
+
+## Am Anfang stehen viele Fragen
+
+Ich bin von Natur aus neugierig. Wenn ich mit etwas Neuem beginne, möchte ich verstehen, wie es funktioniert, warum es existiert und was es besser machen könnte.
+
+In unserem ersten Gespräch werde ich dir wahrscheinlich eine ganze Reihe von Fragen stellen.
+
+- Was macht dein Unternehmen?
+- Wer sind deine Kunden?
+- Welches Problem möchtest du lösen?
+- Wie löst du es heute?
+- Wer sind deine Mitbewerber?
+- Was gefällt dir an ihren Produkten und was nicht?
+- Gibt es Websites oder Anwendungen, die du besonders bewunderst?
+- Wann wäre dieses Projekt für dich ein Erfolg?
+- Hast du einen Termin oder ein Budget im Kopf?
+
+Du musst nicht auf alles eine Antwort haben. Es gehört zu meiner Arbeit, dir bei der Suche zu helfen.
+
+Manchmal zeigt sich im Gespräch eine viel einfachere Lösung, als wir beide uns anfangs vorgestellt haben. Ein anderes Mal entdecken wir Möglichkeiten, an die noch niemand gedacht hatte.
+
+Beides sind gute Gründe, Fragen zu stellen.
+
+## Zeig mir, was dir gefällt
+
+Eine Idee lässt sich am einfachsten mit einem Beispiel vermitteln.
+
+Schick mir Websites, Anwendungen, Screenshots, Skizzen oder sogar Fotos von etwas, das du interessant findest. Sie müssen nicht unbedingt aus deiner Branche stammen.
+
+Vielleicht gefällt dir die Typografie einer Zeitschrift, die Navigation eines Onlineshops oder die Einfachheit einer Anwendung, die du jeden Tag benutzt.
+
+Genauso interessiert mich, was dir nicht gefällt.
+
+Wenn du mir ein Beispiel schickst, sag mir, was dir daran aufgefallen ist. Es kann gut sein, dass wir genau dieselbe Website ansehen und völlig verschiedene Dinge daran schätzen.
+
+Je besser ich deine Vorlieben verstehe, desto besser kann ich sie in etwas übersetzen, das zu deinem Unternehmen passt.
+
+{/* TODO, picture from Vladimir: Gallery — Three different design references with handwritten annotations */}
+
+## Realistische Erwartungen
+
+Eine schöne Website kann täuschend einfach aussehen.
+
+Hinter einer aufgeräumten Oberfläche stecken oft monatelange Recherche, eigens angefertigte Illustrationen, professionelle Fotografie, sorgfältig geschriebene Inhalte, komplexe Integrationen und Tausende kleiner Designentscheidungen.
+
+Das meiste davon sieht man beim Benutzen nicht.
+
+Wenn du mir ein Produkt zeigst, das du bewunderst, helfe ich dir zu verstehen, was für ein ähnliches Ergebnis nötig wäre, in welche Teile sich eine Investition lohnt und wo wir etwas vereinfachen können.
+
+Ein begrenztes Budget heißt nicht, dass wir nichts Hervorragendes bauen können. Es heißt, dass wir unsere Prioritäten mit Bedacht setzen müssen.
+
+Ich baue viel lieber ein kleineres Produkt außergewöhnlich gut, als dasselbe Budget auf Dutzende unfertige Funktionen zu verteilen.
+
+> Qualität ist oft eine Frage der Entscheidung, was man weglässt.
+
+## Reden wir über Geld
+
+Ich glaube, dass ein Projekt für alle einfacher wird, wenn man früh über Geld spricht.
+
+Mein üblicher Stundensatz beträgt **60 US-Dollar**.
+
+Um ein Projekt zu schätzen, zerlege ich es in kleinere Teile, betrachte, wie komplex jeder einzelne ist, und schätze, wie viel Zeit er braucht.
+
+Dazu gehören Planung, Recherche, Entwicklung, Kommunikation, Tests und Deployment.
+
+So könnte zum Beispiel eine Schätzung für eine kleine Website aussehen.
+
+| Arbeit | Geschätzte Zeit | Geschätzte Kosten |
+| --- | ---: | ---: |
+| Recherche und Planung | 4–6 Stunden | 240–360 $ |
+| Design und Prototyping | 8–12 Stunden | 480–720 $ |
+| Frontend-Entwicklung | 16–24 Stunden | 960–1.440 $ |
+| Backend-Anbindung | 8–12 Stunden | 480–720 $ |
+| Tests und Feinschliff | 4–6 Stunden | 240–360 $ |
+| Deployment | 2–4 Stunden | 120–240 $ |
+| **Gesamt** | **42–64 Stunden** | **2.520–3.840 $** |
+
+Das ist nur ein Beispiel zur Veranschaulichung. Jedes Projekt hat seine eigenen Anforderungen, Abhängigkeiten und technischen Herausforderungen.
+
+<EstimateChart
+    title="Geschätzte Stunden pro Aufgabe"
+    unit="Stunden"
+    rows={[
+        {name: 'Recherche und Planung', from: 4, to: 6},
+        {name: 'Design und Prototyping', from: 8, to: 12},
+        {name: 'Frontend-Entwicklung', from: 16, to: 24},
+        {name: 'Backend-Anbindung', from: 8, to: 12},
+        {name: 'Tests und Feinschliff', from: 4, to: 6},
+        {name: 'Deployment', from: 2, to: 4},
+    ]}
+/>
+
+Eine Schätzung ist meine bestmögliche Einschätzung auf Grundlage dessen, was wir zu diesem Zeitpunkt wissen. Wenn wir mehr über das Projekt erfahren, kann sie sich ändern.
+
+Stellt sich etwas als komplizierter heraus als erwartet, erkläre ich dir, warum, bespreche mit dir die Möglichkeiten und hole deine Zustimmung ein, bevor der vereinbarte Kostenrahmen überschritten wird.
+
+Du hast immer die Möglichkeit, Prioritäten neu zu überdenken.
+
+### Warum ich nach deinem Budget frage
+
+Ich verstehe, dass es sich manchmal unangenehm anfühlt, über ein Budget zu sprechen.
+
+Vielleicht fragst du dich, ob dein Budget den Preis beeinflusst, wenn du es mir nennst. Auf jeden Fall beeinflusst es die Lösung, die ich dir empfehle.
+
+Stell dir vor, wir bauen einen Onlineshop.
+
+Mit einem kleineren Budget könnten wir mit einer bestehenden Shop-Plattform, einer sorgfältig gestalteten Oberfläche und einem unkomplizierten Bezahlvorgang beginnen.
+
+Mit einem größeren Budget könnten wir erweiterte Produktfilter, persönliche Empfehlungen, Anbindungen an das Lager und eigene Verwaltungswerkzeuge angehen.
+
+Beide Wege können zu einem erfolgreichen Geschäft führen.
+
+Wenn ich dein Budget kenne, kann ich dir einen Weg empfehlen, der dazu passt, wo dein Unternehmen heute steht und wohin du mit ihm willst.
+
+## Ein Schritt nach dem anderen
+
+Ich arbeite am liebsten in kleinen, überschaubaren Etappen.
+
+Es ist schwer, jedes Detail eines Projekts vorherzusehen, bevor du es ausprobieren konntest. Eine Idee, die in einer Besprechung perfekt klingt, kann sich völlig anders anfühlen, sobald du sie auf deinem Bildschirm siehst.
+
+Das ist normal.
+
+Schrittweise zu arbeiten gibt uns die Freiheit, zu lernen, nachzujustieren und das Produkt unterwegs zu verbessern.
+
+<Stages
+    label="Phasen eines Projekts"
+    items={[
+        {name: 'Kennenlernen', href: '#01-kennenlernen'},
+        {name: 'Planung', href: '#02-planung'},
+        {name: 'Prototyp', href: '#03-design-und-prototyping'},
+        {name: 'Entwicklung', href: '#04-entwicklung'},
+        {name: 'Tests', href: '#05-tests-und-feinschliff'},
+        {name: 'Launch', href: '#06-launch'},
+    ]}
+/>
+
+### 01. Kennenlernen
+
+Wir sprechen über dein Unternehmen, deine Kunden, deine Ziele, bestehende Lösungen und technische Anforderungen.
+
+Ich arbeite mich in das Problem ein, prüfe mögliche Ansätze und finde heraus, was zusätzliche Komplexität mit sich bringen könnte.
+
+### 02. Planung
+
+Wir legen fest, was wir bauen, was warten kann und was wir für den Anfang brauchen.
+
+Ich erstelle eine Schätzung, skizziere die wichtigsten Entwicklungsphasen und kläre, was du wann erwarten kannst.
+
+### 03. Design und Prototyping
+
+Wo es sinnvoll ist, erstelle ich Skizzen, Wireframes oder interaktive Prototypen, damit wir Ideen ausprobieren können, bevor viel Zeit in die Entwicklung fließt.
+
+Es ist viel einfacher, in einem Prototyp einen Button zu verschieben, als eine ganze Funktion neu zu bauen.
+
+### 04. Entwicklung
+
+Hier fügt sich alles langsam zusammen.
+
+Ich baue das Produkt in kleineren Abschnitten und zeige dir unterwegs den Fortschritt. Du kannst dir die Arbeit ansehen, Fragen stellen und Feedback geben.
+
+### 05. Tests und Feinschliff
+
+Ich teste das Produkt, prüfe, wie es sich auf verschiedenen Geräten verhält, und achte auf Geschwindigkeit, Barrierefreiheit, Bedienbarkeit und die kleineren Details, die den Gesamteindruck prägen.
+
+Jetzt schauen wir uns auch unsere ursprünglichen Ziele noch einmal an und stellen sicher, dass wir sie erreicht haben.
+
+### 06. Launch
+
+Wenn alles fertig ist, bereiten wir die Produktionsumgebung vor, veröffentlichen das Produkt und prüfen, ob es wie erwartet funktioniert.
+
+Je nach Projekt gehören dazu auch Dokumentation, Schulung, Monitoring und die Übergabe an dein Team.
+
+## Gute Kommunikation macht den Unterschied
+
+Du kennst dein Unternehmen besser als ich. Ich bringe meine Erfahrung in Softwareentwicklung, Technologie und Design mit.
+
+Die besten Ergebnisse entstehen, wenn wir dieses Wissen zusammenbringen.
+
+Ich halte Kommunikation gern unkompliziert. Wir können den Kanal nutzen, der für uns beide am besten passt, ob E-Mail, Chat oder Videoanruf.
+
+Wichtige Entscheidungen halte ich lieber schriftlich fest, damit wir beide später darauf zurückgreifen können.
+
+Ich schätze auch ehrliches Feedback.
+
+Wenn dir etwas nicht gefällt, sag es mir bitte. Du verletzt damit nicht meine Gefühle. Ich höre es viel lieber, solange wir noch daran arbeiten.
+
+### Ein wenig Kontext hilft sehr
+
+Nimm zum Beispiel diese beiden Rückmeldungen.
+
+> Mir gefällt diese Seite nicht. Kannst du sie besser machen?
+
+Und diese.
+
+> Die Seite wirkt auf mich überladen. Ich möchte, dass Kunden zuerst die Produktfotos wahrnehmen, aber die Werbebanner ziehen zu viel Aufmerksamkeit auf sich.
+
+Beide sagen mir, dass sich etwas ändern muss. Die zweite hilft mir, das Problem zu verstehen, und gibt uns einen viel besseren Ausgangspunkt für die Lösung.
+
+Du musst die Sprache von Design oder Entwicklung nicht sprechen. Beschreib einfach, was du siehst, was du erwartet hast und was im Weg steht.
+
+{/* TODO, picture from Vladimir: Illustration — Before and after with annotated client feedback */}
+
+## Was passiert, wenn sich etwas ändert?
+
+Das wird es wahrscheinlich.
+
+Vielleicht entdeckst du eine neue Geschäftsmöglichkeit, bekommst Feedback von deinen Kunden oder überlegst es dir bei einer Funktion anders.
+
+Mit einem gewissen Maß an Änderungen rechne ich in jedem Projekt.
+
+Wenn eine neue Anforderung dazukommt, schauen wir uns an, wie sie sich auf die bisherige Arbeit, den Zeitplan und das Budget auswirkt.
+
+Dann entscheiden wir gemeinsam, ob wir sie sofort aufnehmen, eine andere Funktion dadurch ersetzen oder sie für eine spätere Version aufheben.
+
+Ich möchte, dass du dein Produkt flexibel verbessern kannst, ohne die Kontrolle über das Projekt zu verlieren.
+
+## Ich sage dir, wenn ich anderer Meinung bin
+
+Manchmal bittest du mich vielleicht, etwas zu bauen, das ich für unnötig oder zu kompliziert halte oder das wahrscheinlich nicht das Ergebnis bringt, das du dir erhoffst.
+
+Dann sage ich es dir.
+
+Ich erkläre dir meine Gründe, schlage Alternativen vor und helfe dir, die Vor- und Nachteile zu verstehen.
+
+Wenn dir eine bestehende Lösung Wochen an Entwicklung ersparen kann, empfehle ich sie dir. Wenn eine Funktion warten kann, bis dein Unternehmen wächst, schlage ich vor, sie zu verschieben.
+
+Du engagierst mich für mein Urteilsvermögen ebenso wie für meine Fähigkeit, Code zu schreiben.
+
+Ich finde, dazu gehört die Verantwortung, ehrlich zu dir zu sein, auch wenn das für mich weniger Arbeit bedeutet.
+
+## Was passiert nach dem Launch?
+
+Der Launch eines Produkts ist ein aufregender Meilenstein. Es ist auch das erste Mal, dass wir sehen, wie es sich in den Händen echter Menschen bewährt.
+
+Kunden werden es auf eine Weise benutzen, die wir nicht vorhergesehen haben. Manche Funktionen werden unverzichtbar, andere stellen sich vielleicht als weniger wichtig heraus, als wir dachten.
+
+Das sind wertvolle Erkenntnisse.
+
+Je nachdem, was du brauchst, kann ich weiter mit dir an Wartung, besserer Performance, neuen Funktionen und der laufenden Entwicklung deines Produkts arbeiten.
+
+Wenn du lieber alles intern betreuen möchtest, planen wir eine Übergabe und sorgen dafür, dass dein Team die nötigen Informationen und Zugänge hat.
+
+## Was mir wichtig ist
+
+Zu den schönsten Seiten meiner Arbeit gehört es, zu sehen, wie etwas, das ich gebaut habe, für jemanden wirklich nützlich wird.
+
+Manchmal ist es ein Onlineshop, der seine erste Bestellung bekommt. Manchmal ist es ein Werkzeug, das einem Mitarbeiter jede Woche mehrere Stunden Routinearbeit erspart.
+
+Und manchmal ist es eine kleine Verbesserung, die eine alltägliche Aufgabe etwas weniger frustrierend macht.
+
+Das sind die Dinge, die mein Interesse an meiner Arbeit wachhalten.
+
+Ich möchte stolz auf die Arbeit sein, die ich abliefere, und ich möchte, dass du das Gefühl hast, dass die Zusammenarbeit mit mir eine gute Entscheidung war.
+
+## Hast du etwas im Sinn?
+
+Du brauchst keine ausgefeilte Präsentation, keine technische Spezifikation und keinen perfekt durchdachten Plan.
+
+Erzähl mir ein wenig über dein Unternehmen, was du erreichen möchtest und was dir gerade im Weg steht.
+
+Alles Weitere ergibt sich dann.
+
+<ContactLink locale="de"/>

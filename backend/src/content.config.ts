@@ -34,4 +34,13 @@ const legal = defineCollection({
     }),
 });
 
-export const collections = {blog, legal};
+// The full text of a page under a topic page, when it has one: pages/<category>/<locale>.mdx.
+// Without it the page shows the short introduction from src/i18n (CATEGORY_TEXT).
+const pages = defineCollection({
+    loader: glob({base: './src/content/pages', pattern: '**/*.mdx'}),
+    schema: z.object({
+        updated_date: z.date(),
+    }),
+});
+
+export const collections = {blog, legal, pages};

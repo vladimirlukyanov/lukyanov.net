@@ -1,0 +1,113 @@
+---
+// The stages of a project in order, numbered and joined by a line; each one links to its heading in the text.
+// Phones: top to bottom. From md: left to right.
+interface Props {
+    label: string;
+    items: {name: string; href: string}[];
+}
+
+const {label, items} = Astro.props;
+---
+
+<nav class="stages" aria-label={label}>
+    <ol class="list">
+        {items.map((item, index) => (
+            <li class="stage">
+                <a href={item.href} class="link">
+                    <span class="number" aria-hidden="true">{index + 1}</span>
+                    <span class="name">{item.name}</span>
+                </a>
+            </li>
+        ))}
+    </ol>
+</nav>
+
+<style lang="scss">
+  @use "sass:string";
+
+  @use "~/styles/app.scss" as app;
+
+  $stages: (
+    margin: 2.5rem 0,
+    font-family: string.unquote('system-ui, sans-serif'),
+    font-size: 0.9375rem,
+    line-height: 1.3,
+    _subclasses: (
+      '.list': (
+        display: grid,
+        gap: 1.25rem,
+        margin: 0,
+        padding: 0,
+        list-style: none,
+        _responsive: (
+          md: (
+            grid-template-columns: repeat(6, 1fr),
+            gap: 0,
+          ),
+        ),
+      ),
+      '.stage': (
+        position: relative,
+        margin: 0,
+        padding: 0,
+        _subclasses: (
+          // The line to the next stage, from circle to circle
+          '&:not(:last-child)::after': (
+            content: string.unquote('""'),
+            position: absolute,
+            top: 2.5rem,
+            bottom: -1.25rem,
+            left: 1.25rem,
+            width: 1px,
+            background: var(--accent),
+            _responsive: (
+              md: (
+                top: 1.25rem,
+                bottom: auto,
+                left: string.unquote('calc(50% + 1.25rem)'),
+                width: string.unquote('calc(100% - 2.5rem)'),
+                height: 1px,
+              ),
+            ),
+          ),
+        ),
+      ),
+      '.link': (
+        display: flex,
+        align-items: center,
+        gap: 0.875rem,
+        color: var(--ink),
+        text-decoration: none,
+        _responsive: (
+          md: (
+            flex-direction: column,
+            gap: 0.625rem,
+            text-align: center,
+          ),
+        ),
+        _subclasses: (
+          '&:hover .name': (
+            text-decoration: underline,
+            text-underline-offset: 3px,
+          ),
+        ),
+      ),
+      '.number': (
+        display: grid,
+        place-items: center,
+        flex: none,
+        width: 2.5rem,
+        height: 2.5rem,
+        border: string.unquote('1px solid var(--xii-accent)'),
+        border-radius: 50%,
+        color: var(--accent),
+        font-weight: 600,
+      ),
+      '.name': (
+        font-weight: 500,
+      ),
+    ),
+  );
+
+  @include app.generate-component($stages, '.stages', app.$config, app.$theme);
+</style>

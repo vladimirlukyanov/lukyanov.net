@@ -5,7 +5,7 @@
 // - A post is translated by adding a file next to it: blog/<slug>/en.mdx, de.mdx, ru.mdx
 //
 // To add a language: add it to LOCALES (./locales.ts) and to UI below.
-import {getCollection, type CollectionEntry} from 'astro:content';
+import {getCollection, getEntry, type CollectionEntry} from 'astro:content';
 import {
     SECTIONS, SECTION_CATEGORIES, SOCIAL_LINKS,
     type Category, type LegalSlug, type PageCategory, type Section,
@@ -482,8 +482,8 @@ export type CategoryText = {
     title: string;
     /** Search results and link previews */
     description: string;
-    /** The text under the title */
-    intro: string;
+    /** The text under the title, for a page without a full text in content/pages */
+    intro?: string;
 };
 
 const CATEGORY_TEXT: Record<Locale, Record<PageCategory, CategoryText>> = {
@@ -496,7 +496,6 @@ const CATEGORY_TEXT: Record<Locale, Record<PageCategory, CategoryText>> = {
         'how-i-work': {
             title: 'How I work',
             description: 'How I approach a project, from the first question to the right solution.',
-            intro: 'When someone asks me to build something, I want to understand what they’re trying to achieve. Sometimes the answer is a new application. Sometimes it’s a small change to an existing one. Finding the right solution is the part of software engineering I enjoy most.',
         },
         technology: {
             title: 'My thoughts on technology',
@@ -523,7 +522,6 @@ const CATEGORY_TEXT: Record<Locale, Record<PageCategory, CategoryText>> = {
         'how-i-work': {
             title: 'So arbeite ich',
             description: 'Wie ich an ein Projekt herangehe, von der ersten Frage bis zur passenden Lösung.',
-            intro: 'Wenn mich jemand bittet, etwas zu bauen, möchte ich verstehen, was damit erreicht werden soll. Manchmal ist die Antwort eine neue Anwendung. Manchmal ist es eine kleine Änderung an einer bestehenden. Die richtige Lösung zu finden, macht mir an der Softwareentwicklung am meisten Freude.',
         },
         technology: {
             title: 'Meine Gedanken zur Technologie',
@@ -550,7 +548,6 @@ const CATEGORY_TEXT: Record<Locale, Record<PageCategory, CategoryText>> = {
         'how-i-work': {
             title: 'Как я работаю',
             description: 'Как я подхожу к проекту: от первого вопроса до подходящего решения.',
-            intro: 'Когда меня просят что-то создать, я хочу понять, чего человек пытается добиться. Иногда ответом становится новое приложение. Иногда это небольшое изменение в уже существующем. Поиск правильного решения нравится мне в разработке больше всего.',
         },
         technology: {
             title: 'Мои мысли о технологиях',
@@ -573,6 +570,9 @@ const CATEGORY_TEXT: Record<Locale, Record<PageCategory, CategoryText>> = {
 export const category_label = (locale: Locale, category: Category): string => CATEGORY_LABELS[locale][category];
 
 export const category_text = (locale: Locale, category: PageCategory): CategoryText => CATEGORY_TEXT[locale][category];
+
+/** The full text of a category page (content/pages), if there is one. */
+export const get_category_page = (locale: Locale, category: PageCategory) => getEntry('pages', `${category}/${locale}`);
 
 /** ('de', 'meet', 'freelancing') → /de/meet-vladimir/freelancing/ */
 export const category_url = (locale: Locale, section: Section, category: PageCategory): string =>

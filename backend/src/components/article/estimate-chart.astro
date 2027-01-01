@@ -1,0 +1,104 @@
+---
+// Horizontal range bars: from the lowest to the highest estimate of each activity, on one scale from 0.
+// Every bar has its numbers next to it, so the chart reads without hovering or color.
+interface Props {
+    title: string;
+    unit: string;
+    rows: {name: string; from: number; to: number}[];
+}
+
+const {title, unit, rows} = Astro.props;
+const max = Math.max(...rows.map((row) => row.to));
+const percent = (value: number) => `${(value / max) * 100}%`;
+---
+
+<figure class="estimate">
+    <figcaption class="caption">{title}</figcaption>
+    <ul class="rows">
+        {rows.map((row) => (
+            <li class="row">
+                <span class="name">{row.name}</span>
+                <span class="track" aria-hidden="true">
+                    <span class="bar" style={`left: ${percent(row.from)}; width: ${percent(row.to - row.from)}`}></span>
+                </span>
+                <span class="value">{row.from}–{row.to} {unit}</span>
+            </li>
+        ))}
+    </ul>
+</figure>
+
+<style lang="scss">
+  @use "sass:string";
+
+  @use "~/styles/app.scss" as app;
+
+  $estimate: (
+    margin: 2.5rem 0,
+    padding: 1.25rem,
+    border-radius: 0.75rem,
+    background: var(--paper-alt),
+    font-family: string.unquote('system-ui, sans-serif'),
+    font-size: 0.9375rem,
+    line-height: 1.4,
+    _responsive: (
+      md: (
+        padding: 1.75rem,
+      ),
+    ),
+    _subclasses: (
+      '.caption': (
+        margin-bottom: 1.25rem,
+        font-weight: 600,
+      ),
+      '.rows': (
+        display: grid,
+        gap: 1rem,
+        margin: 0,
+        padding: 0,
+        list-style: none,
+      ),
+      // Phones: name and hours on one line, the bar under them
+      '.row': (
+        display: grid,
+        grid-template-columns: string.unquote('1fr auto'),
+        gap: 0.4rem 1rem,
+        align-items: center,
+        margin: 0,
+        padding: 0,
+        _responsive: (
+          md: (
+            grid-template-columns: string.unquote('12rem 1fr 7rem'),
+          ),
+        ),
+      ),
+      '.track': (
+        position: relative,
+        grid-row: 2,
+        grid-column: string.unquote('1 / -1'),
+        height: 0.75rem,
+        border-radius: 4px,
+        background: var(--rule),
+        _responsive: (
+          md: (
+            grid-row: auto,
+            grid-column: auto,
+          ),
+        ),
+      ),
+      '.bar': (
+        position: absolute,
+        inset-block: 0,
+        border-radius: 4px,
+        background: var(--accent),
+      ),
+      '.value': (
+        color: var(--ink-muted),
+        font-variant-numeric: tabular-nums,
+        white-space: nowrap,
+        text-align: right,
+      ),
+    ),
+  );
+
+  @include app.generate-component($estimate, '.estimate', app.$config, app.$theme);
+</style>

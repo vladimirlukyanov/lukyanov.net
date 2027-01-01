@@ -1,0 +1,49 @@
+---
+// A button to the Contact page, for the end of a long text (content/pages)
+import {CONTACT_SLUG} from '~/consts';
+import {locale_url, t, type Locale} from '~/i18n';
+
+interface Props {
+    locale: Locale;
+}
+
+const {locale} = Astro.props;
+---
+
+<p class="contact-link"><a href={locale_url(locale, CONTACT_SLUG)} class="button">{t(locale).contact}</a></p>
+
+<style lang="scss">
+  @use "sass:string";
+
+  @use "~/styles/app.scss" as app;
+
+  $contact-link: (
+    margin: 2rem 0 0 0,
+    _subclasses: (
+      '.button': (
+        display: inline-block,
+        padding: 0.75rem 1.5rem,
+        border-radius: 999px,
+        background: var(--ink),
+        color: var(--paper),
+        font-family: string.unquote('system-ui, sans-serif'),
+        font-size: 1rem,
+        font-weight: 600,
+        line-height: 1.5,
+        text-decoration: none,
+        transition: string.unquote('opacity 0.2s ease-out'),
+        _subclasses: (
+          '&:hover': (
+            opacity: 0.85,
+          ),
+          '&:focus-visible': (
+            outline: string.unquote('2px solid var(--xii-accent)'),
+            outline-offset: 3px,
+          ),
+        ),
+      ),
+    ),
+  );
+
+  @include app.generate-component($contact-link, '.contact-link', app.$config, app.$theme);
+</style>
