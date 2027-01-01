@@ -1,0 +1,107 @@
+---
+// Who wrote it and when, with links to the topic pages: under the title of a blog post (views/post.astro)
+// and of a long page (views/category.astro). The author is always Vladimir.
+import {type Section} from '~/consts';
+import {format_date, section_label, section_url, t, type Locale} from '~/i18n';
+
+interface Props {
+    locale: Locale;
+    published_date: Date;
+    updated_date?: Date;
+    /** Topic pages shown as buttons */
+    sections?: readonly Section[];
+}
+
+const {locale, published_date, updated_date, sections = []} = Astro.props;
+const ui = t(locale);
+const name = ui.site_title;
+// TODO: the initials hold the place of the profile photo
+const initials = name.split(' ').map((word) => word[0]).join('');
+// 'By {name} published on {date}', in the word order of each language
+const byline = ui.byline.split(/(\{name\}|\{date\})/);
+---
+
+<div class="author">
+    <span class="photo" aria-hidden="true">{initials}</span>
+    <div class="details">
+        <p class="byline">
+            {byline.map((part) => {
+                if (part === '{name}') return (
+                    <span itemprop="author" itemscope itemtype="https://schema.org/Person"><a href={section_url(locale, 'meet')} class="name" itemprop="url"><span itemprop="name">{name}</span></a></span>
+                );
+                if (part === '{date}') return (
+                    <time datetime={published_date.toISOString()} itemprop="datePublished">{format_date(published_date, locale, 'byline')}</time>
+                );
+                return part;
+            })}
+            {updated_date && <> · {ui.updated} <time datetime={updated_date.toISOString()} itemprop="dateModified">{format_date(updated_date, locale)}</time></>}
+        </p>
+        {sections.length > 0 && (
+            <ul class="tags">
+                {sections.map((section) => <li><a href={section_url(locale, section)} class="tag">{section_label(locale, section)}</a></li>)}
+            </ul>
+        )}
+    </div>
+</div>
+
+<style lang="scss">
+  @use "sass:string";
+
+  @use "~/styles/app.scss" as app;
+
+  $author: (
+    display: flex,
+    align-items: center,
+    gap: 1.25rem,
+    _subclasses: (
+      '.photo': (
+        display: grid,
+        place-items: center,
+        flex-shrink: 0,
+        width: 4rem,
+        height: 4rem,
+        border-radius: 50%,
+        background: var(--paper-alt),
+        border: string.unquote('1px solid var(--xii-rule)'),
+        color: var(--ink-muted),
+      ),
+      '.byline': (
+        margin: 0,
+        line-height: 1.4,
+      ),
+      '.name': (
+        font-weight: 700,
+        text-decoration: none,
+        _subclasses: (
+          '&:hover': (
+            text-decoration: underline,
+            text-underline-offset: 4px,
+          ),
+        ),
+      ),
+      '.tags': (
+        display: flex,
+        flex-wrap: wrap,
+        gap: 0.5rem,
+        margin: 0.5rem 0 0 0,
+        padding: 0,
+        list-style: none,
+      ),
+      '.tag': (
+        display: inline-block,
+        padding: 0.25rem 0.75rem,
+        border: string.unquote('1px solid var(--xii-ink-muted)'),
+        border-radius: 0.25rem,
+        font-size: 0.875rem,
+        text-decoration: none,
+        _subclasses: (
+          '&:hover': (
+            background: var(--paper-alt),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  @include app.generate-component($author, '.author', app.$config, app.$theme);
+</style>

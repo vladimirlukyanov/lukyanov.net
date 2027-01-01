@@ -39,7 +39,8 @@ const legal = defineCollection({
 const pages = defineCollection({
     loader: glob({base: './src/content/pages', pattern: '**/*.mdx'}),
     schema: z.object({
-        updated_date: z.date(),
+        published_date: z.date(),
+        updated_date: z.date().optional(),
     }),
 });
 

@@ -39,6 +39,12 @@
       // Text size, line height and spacing are SCSSLEON's own
       '.content': (
         _subclasses: (
+          // The first letter of the text is a large one. It stands on the line, so it also works with a short first paragraph
+          '& > :global(p:first-of-type::first-letter)': (
+            font-size: 4em,
+            line-height: 0.8,
+            font-weight: 700,
+          ),
           // Links in the text; the contact button and the stages have their own look
           ':global(p:not([class]) a)': (
             color: var(--accent),

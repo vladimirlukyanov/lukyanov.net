@@ -3,9 +3,10 @@
 import {render} from 'astro:content';
 import {Picture} from 'astro:assets';
 
+import Author from '~/components/article/author.astro';
 import Text from '~/components/article/text.astro';
 import LayoutIndex from '~/layouts/index.astro';
-import {category_label, format_date, get_post_alternates, post_locale, t, type Post} from '~/i18n';
+import {category_label, get_post_alternates, post_locale, t, type Post} from '~/i18n';
 
 interface Props {
     post: Post;
@@ -14,7 +15,7 @@ interface Props {
 const {post} = Astro.props;
 const locale = post_locale(post);
 const ui = t(locale);
-const {title, description, category, image, published_date, updated_date} = post.data;
+const {title, description, category, image, topics, published_date, updated_date} = post.data;
 const {Content} = await render(post);
 const alternates = await get_post_alternates(post);
 ---
@@ -25,10 +26,7 @@ const alternates = await get_post_alternates(post);
             <span class="label">{category_label(locale, category)}</span>
             <h1 class="title serif" itemprop="headline">{title}</h1>
             <p class="lead serif">{description}</p>
-            <p class="meta">
-                <time datetime={published_date.toISOString()} itemprop="datePublished">{format_date(published_date, locale)}</time>
-                {updated_date && <> · {ui.updated} <time datetime={updated_date.toISOString()} itemprop="dateModified">{format_date(updated_date, locale)}</time></>}
-            </p>
+            <Author locale={locale} published_date={published_date} updated_date={updated_date} sections={topics}/>
         </header>
         <div itemprop="articleBody">
             <Text>
@@ -68,14 +66,9 @@ const alternates = await get_post_alternates(post);
         text-wrap: balance,
       ),
       '.lead': (
-        margin: 0 0 1.25rem 0,
+        margin: 0 0 1.75rem 0,
         font-size: clamp(1.1875rem, 1.1rem + 0.35vw, 1.375rem),
         line-height: 1.55,
-        color: var(--ink-muted),
-      ),
-      '.meta': (
-        margin: 0,
-        font-size: 0.875rem,
         color: var(--ink-muted),
       ),
       '.media': (

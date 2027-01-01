@@ -42,6 +42,7 @@ const UI = {
         read_story: 'Read the story',
         latest_stories: 'Latest stories',
         updated: 'Updated',
+        byline: 'By {name} published on {date}',
         about_label: 'About me',
         about_title: 'Hi, I’m Vladimir.',
         about_lead: 'I’m a software engineer with more than a decade of experience building systems that are fast, scalable and easy to maintain, from full-stack applications to cloud infrastructure.',
@@ -87,6 +88,7 @@ const UI = {
         read_story: 'Weiterlesen',
         latest_stories: 'Neueste Beiträge',
         updated: 'Aktualisiert',
+        byline: 'Von {name}, veröffentlicht am {date}',
         about_label: 'Über mich',
         about_title: 'Hallo, ich bin Vladimir.',
         about_lead: 'Ich bin Softwareentwickler mit mehr als zehn Jahren Erfahrung und baue Systeme, die schnell, skalierbar und gut wartbar sind – von Full-Stack-Anwendungen bis zur Cloud-Infrastruktur.',
@@ -132,6 +134,7 @@ const UI = {
         read_story: 'Читать',
         latest_stories: 'Новые статьи',
         updated: 'Обновлено',
+        byline: 'Автор: {name}. Опубликовано: {date}',
         about_label: 'Обо мне',
         about_title: 'Привет, я Владимир.',
         about_lead: 'Я инженер-программист с более чем десятилетним опытом: создаю быстрые, масштабируемые и удобные в поддержке системы — от full-stack-приложений до облачной инфраструктуры.',
@@ -166,8 +169,12 @@ export const locale_url = (locale: Locale, path = ''): string => {
     return parts.length ? `/${parts.join('/')}/` : '/';
 };
 
-export const format_date = (date: Date, locale: Locale): string =>
-    date.toLocaleDateString(LOCALES[locale].date, {year: 'numeric', month: 'long', day: 'numeric'});
+/** 'December 16, 2026', or 'Wednesday, Dec 16, 2026' next to the author */
+export const format_date = (date: Date, locale: Locale, style: 'long' | 'byline' = 'long'): string =>
+    date.toLocaleDateString(LOCALES[locale].date, {
+        year: 'numeric', day: 'numeric', timeZone: 'UTC',
+        ...(style === 'byline' ? {weekday: 'long', month: 'short'} : {month: 'long'}),
+    });
 
 /** Main menu, shared by the header (with a dropdown each) and the footer. */
 export const main_nav = (locale: Locale): {section: Section; label: string; href: string}[] =>
