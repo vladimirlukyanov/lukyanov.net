@@ -1,0 +1,14 @@
+---
+import CategoryView from '~/views/category.astro';
+import {get_category_pages, section_slug, DEFAULT_LOCALE} from '~/i18n';
+
+// English category pages: /meet-vladimir/career/
+export async function getStaticPaths() {
+    return (await get_category_pages(DEFAULT_LOCALE)).map(({section, category}) => ({
+        params: {section: section_slug(section), category},
+        props: {section, category},
+    }));
+}
+---
+
+<CategoryView {...Astro.props} locale={DEFAULT_LOCALE}/>

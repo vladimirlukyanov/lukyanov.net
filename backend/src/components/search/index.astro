@@ -2,7 +2,7 @@
 // Search over the posts of the current language, entirely in the browser.
 // The index is embedded as JSON (the CSP has no connect-src, so it cannot be fetched).
 // Open it with a [data-search-open] button, "/" or Ctrl/⌘+K.
-import {format_date, get_posts, post_url, t, type Locale} from '~/i18n';
+import {category_label, format_date, get_posts, post_url, t, type Locale} from '~/i18n';
 
 interface Props {
     locale: Locale;
@@ -14,7 +14,7 @@ const ui = t(locale);
 const index = (await get_posts(locale)).map((post) => ({
     title: post.data.title,
     description: post.data.description,
-    category: post.data.category,
+    category: category_label(locale, post.data.category),
     date: format_date(post.data.published_date, locale),
     url: post_url(post),
 }));

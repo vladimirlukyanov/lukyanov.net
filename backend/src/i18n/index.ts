@@ -6,7 +6,10 @@
 //
 // To add a language: add it to LOCALES (./locales.ts) and to UI below.
 import {getCollection, type CollectionEntry} from 'astro:content';
-import {SECTIONS, SOCIAL_LINKS, type LegalSlug, type Section} from '~/consts';
+import {
+    SECTIONS, SECTION_CATEGORIES, SOCIAL_LINKS,
+    type Category, type LegalSlug, type PageCategory, type Section,
+} from '~/consts';
 import {LOCALES, DEFAULT_LOCALE, LOCALE_CODES, type Locale} from './locales';
 
 export {LOCALES, DEFAULT_LOCALE, LOCALE_CODES, type Locale};
@@ -407,6 +410,83 @@ export const section_alternates = (section: Section): Record<Locale, string> =>
 /** Posts of a topic page, newest first. */
 export const get_section_posts = async (locale: Locale, section: Section): Promise<Post[]> =>
     (await get_posts(locale)).filter((post) => post.data.topics.includes(section));
+
+// ── Categories ──────────────────────────────────────────────────────────
+// A post has one category. Some categories have a page under a topic page: /meet-vladimir/career/
+// (SECTION_CATEGORIES in consts.ts).
+
+const CATEGORY_LABELS: Record<Locale, Record<Category, string>> = {
+    en: {
+        development: 'Development',
+        infrastructure: 'Infrastructure',
+        'open-source': 'Open source',
+        career: 'Career',
+        personal: 'Personal',
+        books: 'Books',
+    },
+    de: {
+        development: 'Entwicklung',
+        infrastructure: 'Infrastruktur',
+        'open-source': 'Open Source',
+        career: 'Karriere',
+        personal: 'Persönliches',
+        books: 'Bücher',
+    },
+    ru: {
+        development: 'Разработка',
+        infrastructure: 'Инфраструктура',
+        'open-source': 'Open source',
+        career: 'Карьера',
+        personal: 'Личное',
+        books: 'Книги',
+    },
+};
+
+/** One sentence under the title of a category page, also its description for search engines */
+const CATEGORY_TEXT: Record<Locale, Record<PageCategory, string>> = {
+    en: {
+        career: 'What more than ten years of building software have taught me.',
+        personal: 'Notes about me, and why I write.',
+    },
+    de: {
+        career: 'Was mich mehr als zehn Jahre Softwareentwicklung gelehrt haben.',
+        personal: 'Notizen über mich und darüber, warum ich schreibe.',
+    },
+    ru: {
+        career: 'Чему меня научили больше десяти лет разработки.',
+        personal: 'Заметки обо мне и о том, почему я пишу.',
+    },
+};
+
+export const category_label = (locale: Locale, category: Category): string => CATEGORY_LABELS[locale][category];
+
+export const category_text = (locale: Locale, category: PageCategory): string => CATEGORY_TEXT[locale][category];
+
+/** ('de', 'meet', 'career') → /de/meet-vladimir/career/ */
+export const category_url = (locale: Locale, section: Section, category: PageCategory): string =>
+    locale_url(locale, `${section_slug(section)}/${category}`);
+
+/** Posts of a category, newest first. */
+export const get_category_posts = async (locale: Locale, category: Category): Promise<Post[]> =>
+    (await get_posts(locale)).filter((post) => post.data.category === category);
+
+/** The category pages of a topic page, in menu order. Without the ones that have no posts yet. */
+export async function get_section_categories(locale: Locale, section: Section): Promise<PageCategory[]> {
+    const used = new Set<Category>((await get_posts(locale)).map((post) => post.data.category));
+    return SECTION_CATEGORIES[section].filter((category) => used.has(category));
+}
+
+/** Every category page of a language, for getStaticPaths. */
+export const get_category_pages = async (locale: Locale): Promise<{section: Section; category: PageCategory}[]> =>
+    (await Promise.all(SECTIONS.map(async (section) =>
+        (await get_section_categories(locale, section)).map((category) => ({section, category}))))).flat();
+
+/** Locale → URL of a category page, in the languages that have it. */
+export async function get_category_alternates(section: Section, category: PageCategory): Promise<Partial<Record<Locale, string>>> {
+    const found = await Promise.all(LOCALE_CODES.map(async (locale) =>
+        (await get_section_categories(locale, section)).includes(category) ? [[locale, category_url(locale, section, category)]] : []));
+    return Object.fromEntries(found.flat());
+}
 
 // ── Homepage intro ─────────────────────────────────────────────────────
 // A paragraph in dark text with quieter asides (note), pastel highlighted links (pill)

@@ -6,7 +6,7 @@
 // The rows repeat in that order. A single story left over at the end gets a full row.
 // Phones: every story is one column; tablets: 2/1 and 1/2 instead of 3/1 and 1/3.
 import {Picture} from 'astro:assets';
-import {format_date, post_url, t, type Locale, type Post} from '~/i18n';
+import {category_label, format_date, post_url, t, type Locale, type Post} from '~/i18n';
 
 interface Props {
     posts: Post[];
@@ -68,7 +68,7 @@ const IMAGES: Record<Size, {widths: number[]; sizes: string}> = {
                                     )}
                                     <div class="body">
                                         <div class="lead">
-                                            <span class="label">{post.data.category}</span>
+                                            <span class="label">{category_label(locale, post.data.category)}</span>
                                             <h3 class="headline serif">{post.data.title}</h3>
                                         </div>
                                         <div class="aside">

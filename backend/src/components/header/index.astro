@@ -1,15 +1,20 @@
 ---
 // Floating header bar, as wide as the container, with a gap above it.
 // Three separate translucent panels with a small gap between them: logo | menu (centered) | language, theme, search.
-// Each menu item links to its page and opens a mega menu with the latest posts of that page
+// Each menu item links to its page and opens a mega menu: a photo with links to the page and its categories
+// when the topic has one (MENU_IMAGES), else the latest posts of that page
 // (mouse: on hover, keyboard and touch: the arrow button next to it).
-// Phones and tablets: one menu button opens a panel with the menu, the languages and the latest posts.
+// Phones and tablets: one menu button opens a panel with the menu and the languages.
 import Logo from '~/components/logo/index.astro';
+import Cover from '~/components/megamenu/cover.astro';
 import MegaMenu from '~/components/megamenu/index.astro';
 import Search from '~/components/search/index.astro';
+import type {ImageMetadata} from 'astro';
+import type {Section} from '~/consts';
+import menu_meet from '~/assets/menu-meet.jpg';
 import {
     LOCALES, LOCALE_CODES, DEFAULT_LOCALE,
-    get_posts, get_section_posts, locale_url, main_nav, section_text, t, type Locale,
+    category_label, category_url, get_section_categories, get_section_posts, locale_url, main_nav, section_text, t, type Locale,
 } from '~/i18n';
 
 interface Props {
@@ -21,14 +26,25 @@ const {locale = DEFAULT_LOCALE, alternates = {}} = Astro.props;
 const ui = t(locale);
 const home = locale_url(locale);
 
+// Dropdown photos: 3:1, dark, with an empty left side for the links (see components/megamenu/cover.astro)
+const MENU_IMAGES: Partial<Record<Section, ImageMetadata>> = {
+    meet: menu_meet,
+};
+
+const path = Astro.url.pathname.replace(/\/?$/, '/');
+const current = (href: string) => path === href ? 'page' as const : undefined;
+
 const nav = await Promise.all(main_nav(locale).map(async (item) => ({
     ...item,
     ...section_text(locale, item.section),
     posts: (await get_section_posts(locale, item.section)).slice(0, 3),
-    current: Astro.url.pathname.replace(/\/?$/, '/') === item.href ? 'page' as const : undefined,
+    image: MENU_IMAGES[item.section],
+    links: (await get_section_categories(locale, item.section)).map((category) => {
+        const href = category_url(locale, item.section, category);
+        return {label: category_label(locale, category), href, current: current(href)};
+    }),
+    current: current(item.href),
 })));
-
-const latest = (await get_posts(locale)).slice(0, 3);
 
 // The same page in another language, else that language's homepage
 const languages = LOCALE_CODES.map((code) => ({
@@ -70,7 +86,8 @@ const languages = LOCALE_CODES.map((code) => ({
                 {nav.map((item) => (
                     <li class="item">
                         <MegaMenu class="mega-link" locale={locale} title={item.label} text={item.description}
-                                  href={item.href} more={item.explore} posts={item.posts}>
+                                  href={item.href} more={item.explore} posts={item.posts}
+                                  image={item.image} links={item.links} current={item.current}>
                             <Fragment slot="trigger">
                                 <a href={item.href} class="link" itemprop="url" aria-current={item.current}>{item.label}</a>
                                 <button type="button" class="arrow" aria-expanded="false" aria-label={`${item.label}: ${ui.menu}`}>
@@ -119,7 +136,7 @@ const languages = LOCALE_CODES.map((code) => ({
                     <span class="text">{ui.search}</span>
                 </button>
                 <!-- Phones and tablets: everything in one panel -->
-                <MegaMenu class="menu" locale={locale} posts={latest}>
+                <MegaMenu class="menu" locale={locale}>
                     <button slot="trigger" type="button" class="icon-button menu-toggle" aria-expanded="false" aria-label={ui.menu}>
                         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
                              stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
@@ -129,7 +146,12 @@ const languages = LOCALE_CODES.map((code) => ({
                     </button>
                     <ul class="pages">
                         {nav.map((item) => (
-                            <li><a href={item.href} class="page serif" aria-current={item.current}>{item.label}</a></li>
+                            <li>
+                                {item.image
+                                    ? <Cover title={item.label} href={item.href} current={item.current} links={item.links}
+                                             image={item.image} sizes="(min-width: 640px) 100vw, 48rem"/>
+                                    : <a href={item.href} class="page serif" aria-current={item.current}>{item.label}</a>}
+                            </li>
                         ))}
                     </ul>
                     <ul class="languages" aria-label={ui.language}>
@@ -450,6 +472,10 @@ const languages = LOCALE_CODES.map((code) => ({
             padding: 0,
             list-style: none,
           ),
+          // Space around a photo between the other pages
+          ':global(.cover)': (
+            margin-block: 0.5rem,
+          ),
           '.page': (
             display: block,
             padding-block: 0.375rem,
@@ -621,4 +647,12 @@ const languages = LOCALE_CODES.map((code) => ({
     menu.addEventListener('click', (event) => {
       if ((event.target as Element).closest('.megamenu a')) menu.close();
     }));
+
+  // The photos load when a menu opens. Start as soon as the mouse is on the bar, so they are there in time.
+  header?.addEventListener('pointerenter', () => {
+    header.querySelectorAll<HTMLElement>('xii-megamenu').forEach((menu) => {
+      if (!menu.offsetParent) return; // the menu of the other screen size
+      menu.querySelectorAll<HTMLImageElement>('.cover img').forEach((image) => image.loading = 'eager');
+    });
+  }, {once: true});
 </script>

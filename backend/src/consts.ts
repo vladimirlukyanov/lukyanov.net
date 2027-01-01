@@ -15,6 +15,21 @@ export const CONTACT_EMAIL = '';
 export const SECTIONS = ['work', 'meet', 'books'] as const;
 export type Section = typeof SECTIONS[number];
 
+// Every post has one category (`category` in its frontmatter), with the same key in every language.
+// The names are in src/i18n (CATEGORY_LABELS).
+export const CATEGORIES = ['development', 'infrastructure', 'open-source', 'career', 'personal', 'books'] as const;
+export type Category = typeof CATEGORIES[number];
+
+// Categories with a page of their own under a topic page, e.g. /meet-vladimir/career/, in menu order.
+// They are the links in that topic's dropdown. A category without posts has no page and no link,
+// so a new one can be added here before its first post. Each one needs a text in src/i18n (CATEGORY_TEXT).
+export const SECTION_CATEGORIES = {
+    work: [],
+    meet: ['career', 'personal'],
+    books: [],
+} as const satisfies Record<Section, readonly Category[]>;
+export type PageCategory = typeof SECTION_CATEGORIES[Section][number];
+
 // Legal pages, linked in the footer. Their text lives in src/content/legal/<slug>.
 export const LEGAL_SLUGS = ['privacy-policy', 'terms-of-use'] as const;
 export type LegalSlug = typeof LEGAL_SLUGS[number];

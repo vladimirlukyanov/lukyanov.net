@@ -1,0 +1,169 @@
+---
+// A topic in the mega menu as a photo with links on it: the topic page first, then its category pages.
+// Fills the whole panel on desktop (components/megamenu) and is a card inside the menu panel on phones and tablets.
+//
+// The photo is dark, so the text on it is light in both themes: nothing here uses the theme's colors.
+// Photos are 3:1 with an empty, dark left side for the links and the subject on the right.
+import type {ImageMetadata} from 'astro';
+import {Picture} from 'astro:assets';
+
+interface Props {
+    title: string;
+    href: string;
+    current?: 'page';
+    links: {label: string; href: string; current?: 'page'}[];
+    image: ImageMetadata;
+    /** `sizes` of the photo. It fills the box, so it can be wider than what is visible */
+    sizes: string;
+}
+
+const {title, href, current, links, image, sizes} = Astro.props;
+---
+
+<div class="cover">
+    {/* Lazy: loads when the menu opens, not with every page */}
+    <Picture src={image} alt="" formats={['avif', 'webp']} widths={[800, 1280, 1680, image.width]} sizes={sizes} loading="lazy"/>
+    <div class="body">
+        <a href={href} class="title serif" aria-current={current}>{title}</a>
+        {links.length > 0 && (
+            <ul class="links">
+                {links.map((link) => (
+                    <li><a href={link.href} class="link" aria-current={link.current}>{link.label}</a></li>
+                ))}
+            </ul>
+        )}
+    </div>
+</div>
+
+<style lang="scss">
+  @use "sass:string";
+
+  @use "~/styles/app.scss" as app;
+
+  $cover: (
+    position: relative,
+    isolation: isolate,
+    overflow: hidden,
+    border-radius: 0.5rem,
+    // The color of the photo's left side, seen until the photo is there
+    background: string.unquote('#050a0b'),
+    color: string.unquote('#f4efe8'),
+    min-height: 15rem,
+    _responsive: (
+      sm: (
+        min-height: 17rem,
+      ),
+      lg: (
+        min-height: 24rem,
+        // 1px less than the panel, which has a border of 1px
+        border-radius: string.unquote('calc(0.75rem - 1px)'),
+      ),
+    ),
+    _subclasses: (
+      ':global(img)': (
+        position: absolute,
+        inset: 0,
+        z-index: -1,
+        width: 100%,
+        height: 100%,
+        object-fit: cover,
+        // Narrow boxes cut off the empty left side and keep the person
+        object-position: 85% 50%,
+      ),
+      // Narrow boxes: the links come close to the person, so the left side gets darker under them
+      '&::before': (
+        content: "",
+        position: absolute,
+        inset: 0,
+        z-index: -1,
+        background: string.unquote('linear-gradient(to right, rgb(5 10 11 / 0.85), rgb(5 10 11 / 0.6) 35%, transparent 62%)'),
+        _responsive: (
+          sm: (
+            display: none,
+          ),
+        ),
+      ),
+      // Narrow enough to stay left of the person
+      '.body': (
+        width: 46%,
+        padding: 1.125rem,
+        _responsive: (
+          lg: (
+            padding: 2.5rem,
+          ),
+        ),
+      ),
+      '.title': (
+        display: inline-block,
+        font-size: 1.3125rem,
+        font-weight: 700,
+        line-height: 1.2,
+        text-decoration: none,
+        _responsive: (
+          sm: (
+            font-size: 1.75rem,
+          ),
+          lg: (
+            font-size: 2.25rem,
+          ),
+        ),
+      ),
+      // A short line between the page and its categories
+      '.links': (
+        margin: 1rem 0 0 0,
+        padding: 0,
+        list-style: none,
+        _responsive: (
+          lg: (
+            margin-top: 1.5rem,
+          ),
+        ),
+        _subclasses: (
+          '&::before': (
+            content: "",
+            display: block,
+            width: 4rem,
+            height: 1px,
+            margin-bottom: 0.75rem,
+            background: string.unquote('rgb(244 239 232 / 0.4)'),
+            _responsive: (
+              lg: (
+                margin-bottom: 1.25rem,
+              ),
+            ),
+          ),
+        ),
+      ),
+      '.link': (
+        display: inline-block,
+        padding-block: 0.5rem,
+        font-size: 1rem,
+        font-weight: 600,
+        line-height: 1.5,
+        text-decoration: none,
+        _responsive: (
+          lg: (
+            padding-block: 0.375rem,
+            font-size: 1.25rem,
+          ),
+        ),
+      ),
+      // Copper, from the sun in the photo
+      '.title, .link': (
+        color: inherit,
+        transition: color 0.2s ease,
+        _subclasses: (
+          '&:hover, &[aria-current]': (
+            color: string.unquote('#e9a06c'),
+          ),
+          '&:focus-visible': (
+            outline: string.unquote('2px solid #e9a06c'),
+            outline-offset: 2px,
+          ),
+        ),
+      ),
+    ),
+  );
+
+  @include app.generate-component($cover, '.cover', app.$config, app.$theme);
+</style>

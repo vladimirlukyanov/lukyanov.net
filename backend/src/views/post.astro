@@ -4,7 +4,7 @@ import {render} from 'astro:content';
 import {Picture} from 'astro:assets';
 
 import LayoutIndex from '~/layouts/index.astro';
-import {format_date, get_post_alternates, post_locale, t, type Post} from '~/i18n';
+import {category_label, format_date, get_post_alternates, post_locale, t, type Post} from '~/i18n';
 
 interface Props {
     post: Post;
@@ -21,7 +21,7 @@ const alternates = await get_post_alternates(post);
 <LayoutIndex locale={locale} alternates={alternates} title={`${title} | ${ui.site_title}`} description={description} image={image?.url}>
     <article class="post" itemscope itemtype="http://schema.org/BlogPosting">
         <header class="intro">
-            <span class="label">{category}</span>
+            <span class="label">{category_label(locale, category)}</span>
             <h1 class="title serif" itemprop="headline">{title}</h1>
             <p class="lead serif">{description}</p>
             <p class="meta">
