@@ -529,6 +529,7 @@ const CATEGORY_TEXT: Record<Locale, Record<PageCategory, CategoryText>> = {
         'how-i-work': {
             title: 'How I work',
             description: 'How I approach a project, from the first question to the right solution.',
+            image_alt: 'An illustration of a sketch becoming a website. On the left, a hand draws a page on graph paper with an orange pencil. On the right, another hand places a branch of oranges on the finished page. A hot-air balloon and a bee float above.',
         },
         technology: {
             title: 'My thoughts on technology',
@@ -555,6 +556,7 @@ const CATEGORY_TEXT: Record<Locale, Record<PageCategory, CategoryText>> = {
         'how-i-work': {
             title: 'So arbeite ich',
             description: 'Wie ich an ein Projekt herangehe, von der ersten Frage bis zur passenden Lösung.',
+            image_alt: 'Illustration: Aus einer Skizze wird eine Website. Links zeichnet eine Hand mit einem orangefarbenen Bleistift eine Seite auf kariertes Papier, rechts legt eine andere Hand einen Orangenzweig auf die fertige Seite. Darüber schweben ein Heißluftballon und eine Biene.',
         },
         technology: {
             title: 'Meine Gedanken zur Technologie',
@@ -581,6 +583,7 @@ const CATEGORY_TEXT: Record<Locale, Record<PageCategory, CategoryText>> = {
         'how-i-work': {
             title: 'Как я работаю',
             description: 'Как я подхожу к проекту: от первого вопроса до подходящего решения.',
+            image_alt: 'Иллюстрация: набросок превращается в сайт. Слева рука рисует страницу оранжевым карандашом на бумаге в клетку, справа другая рука кладёт ветку с апельсинами на готовую страницу. Над ними воздушный шар и пчела.',
         },
         technology: {
             title: 'Мои мысли о технологиях',

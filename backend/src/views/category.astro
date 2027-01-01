@@ -10,6 +10,8 @@ import Text from '~/components/article/text.astro';
 import Stories from '~/components/homepage/stories/index.astro';
 import image_freelancing from '~/assets/pages/freelancing-wide.jpg';
 import image_freelancing_phone from '~/assets/pages/freelancing-wide-phone.jpg'; // square crop of freelancing-wide.jpg
+import image_how_i_work from '~/assets/pages/how-i-work-wide.jpg';
+import image_how_i_work_phone from '~/assets/pages/how-i-work-wide-phone.jpg'; // closer crop, keeps the sketch and the finished page
 import {SECTION_CATEGORIES, type PageCategory, type Section} from '~/consts';
 import {
     category_alternates, category_text, category_url, get_category_page, get_category_posts, section_label, section_url, t, type Locale,
@@ -24,6 +26,7 @@ interface Props {
 // Pictures of the full texts; the description for screen readers is image_alt in src/i18n (CATEGORY_TEXT)
 const IMAGES: Partial<Record<PageCategory, {image: ImageMetadata; image_phone: ImageMetadata}>> = {
     freelancing: {image: image_freelancing, image_phone: image_freelancing_phone},
+    'how-i-work': {image: image_how_i_work, image_phone: image_how_i_work_phone},
 };
 
 const {section, category, locale} = Astro.props;
