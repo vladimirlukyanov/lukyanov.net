@@ -99,7 +99,7 @@ const cropped = image && image_phone && {
       ),
       '.story': (
         position: relative,
-        display: grid,
+        display: block,
         overflow: hidden,
         color: oklch(1 0 0),
         background: oklch(0.2 0.02 230),
@@ -159,8 +159,9 @@ const cropped = image && image_phone && {
         ),
       ),
       '.body': (
-        position: relative,
-        align-self: end,
+        // Not a grid with align-self: end: Safari 17 puts the text at the top of a box sized by aspect-ratio
+        position: absolute,
+        inset: auto 0 0 0,
         max-width: 46rem,
         // On phones in line with the text below the image
         padding: string.unquote('1.5rem var(--xii-padding-inline)'),
