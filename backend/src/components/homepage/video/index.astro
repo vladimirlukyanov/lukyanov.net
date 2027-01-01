@@ -1,0 +1,209 @@
+---
+// The video at the top of the homepage: silent, in a loop, like the clips on the GoStuning product cards.
+// The cover is the video's first frame and is all the page loads at first; the video follows once the
+// page has loaded, in the one size and format that suits the screen, and fades in over the cover.
+// It pauses while scrolled away. It waits for its play button if the visitor prefers less motion or
+// saves data, or if the browser refuses to start it (iPhones in Low Power Mode).
+//
+// To change the video: `make video SRC=…` (see the Makefile) makes all files in assets/video.
+import {getImage} from 'astro:assets';
+import {t, type Locale} from '~/i18n';
+import cover_wide from '~/assets/video/desktop.jpg';
+import cover_phone from '~/assets/video/phone.jpg';
+
+interface Props {
+    locale: Locale;
+}
+
+const ui = t(Astro.props.locale);
+
+// Same widths as the sm and lg breakpoints
+const PHONE = '(max-width: 639.98px)';
+const TABLET = '(max-width: 1023.98px)';
+
+// In the order the browser should try them: the smallest first
+const CODECS = [
+    {name: 'av1', type: 'video/mp4; codecs="av01.0.08M.10"'},
+    {name: 'hevc', type: 'video/mp4; codecs="hvc1.1.6.L120.90"'},
+    {name: 'h264', type: 'video/mp4'},
+];
+const files = import.meta.glob<string>('/src/assets/video/*.mp4', {query: '?url', import: 'default', eager: true});
+const sources = [{size: 'phone', media: PHONE}, {size: 'tablet', media: TABLET}, {size: 'desktop', media: undefined}]
+    .flatMap(({size, media}) => CODECS.map(({name, type}) => ({src: files[`/src/assets/video/${size}.${name}.mp4`], type, media})));
+
+const SIZES = '(min-width: 1280px) 1280px, 100vw';
+const covers = await Promise.all([
+    {src: cover_phone, media: PHONE, widths: [480, 720]},
+    {src: cover_wide, media: undefined, widths: [960, 1280, 1920]},
+].flatMap(({src, media, widths}) => (['avif', 'webp'] as const).map(async (format) => ({
+    media,
+    type: `image/${format}`,
+    srcset: (await getImage({src, format, widths, sizes: SIZES})).srcSet.attribute,
+}))));
+const fallback = await getImage({src: cover_wide, format: 'jpg', width: 1280});
+---
+
+<section class="home-video">
+    <div class="container xl">
+        <hero-video class="frame" data-play={ui.video_play} data-pause={ui.video_pause}>
+            <picture>
+                {covers.map(({srcset, type, media}) => <source srcset={srcset} sizes={SIZES} type={type} media={media}/>)}
+                <img class="cover" src={fallback.src} width="1280" height="720" alt={ui.video_alt} fetchpriority="high"/>
+            </picture>
+            <template>
+                {sources.map(({src, type, media}) => <source src={src} type={type} data-media={media}/>)}
+            </template>
+            <button type="button" class="control" aria-label={ui.video_play} hidden>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+                    <path class="play" d="M8 5.5v13l10.5-6.5z"/>
+                    <path class="pause" d="M7 5.5h3.5v13H7zM13.5 5.5H17v13h-3.5z"/>
+                </svg>
+            </button>
+        </hero-video>
+    </div>
+</section>
+
+<script>
+    const page_loaded = new Promise<void>((resolve) =>
+        document.readyState === 'complete' ? resolve() : window.addEventListener('load', () => resolve(), {once: true}));
+
+    class HeroVideo extends HTMLElement {
+        video?: HTMLVideoElement;
+        button!: HTMLButtonElement;
+        /** Should it play while it is on the screen? The button changes it */
+        wanted = false;
+        on_screen = false;
+
+        async connectedCallback() {
+            this.button = this.querySelector('button')!;
+            this.button.addEventListener('click', () => {
+                this.wanted = !this.classList.contains('playing');
+                this.update();
+            });
+
+            const {connection} = navigator as Navigator & {connection?: {saveData?: boolean; effectiveType?: string}};
+            const sparing = connection?.saveData || /2g/.test(connection?.effectiveType ?? '');
+            this.wanted = !sparing && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            await page_loaded;
+            this.button.hidden = false;
+            new IntersectionObserver(([entry]) => {
+                this.on_screen = entry.isIntersecting;
+                this.update();
+            }, {threshold: 0.25}).observe(this);
+        }
+
+        update() {
+            if (!this.wanted || !this.on_screen) return this.video?.pause();
+            this.video ??= this.create();
+            this.video.play().catch((error: DOMException) => {
+                if (error.name === 'NotAllowedError') this.wanted = false;
+            });
+        }
+
+        create() {
+            const video = document.createElement('video');
+            video.muted = video.loop = video.playsInline = true;
+            video.disableRemotePlayback = video.disablePictureInPicture = true;
+            video.tabIndex = -1;
+            video.setAttribute('aria-hidden', 'true'); // the cover describes it
+            const sources = this.querySelector('template')!.content.cloneNode(true) as DocumentFragment;
+            // `media` on a video's source is ignored by older browsers, so the size is picked here
+            const fitting = [...sources.querySelectorAll('source')]
+                .filter(({dataset: {media}}) => !media || matchMedia(media).matches).slice(0, 3);
+            video.append(...fitting);
+            // None of the formats plays: the cover stays
+            fitting.at(-1)!.addEventListener('error', () => (this.button.hidden = true));
+            video.addEventListener('playing', () => video.classList.add('visible'), {once: true});
+            for (const type of ['play', 'pause']) video.addEventListener(type, () => this.show_state(!video.paused));
+            this.querySelector('picture')!.after(video);
+            return video;
+        }
+
+        show_state(playing: boolean) {
+            this.classList.toggle('playing', playing);
+            this.button.setAttribute('aria-label', (playing ? this.dataset.pause : this.dataset.play)!);
+        }
+    }
+
+    customElements.define('hero-video', HeroVideo);
+</script>
+
+<style lang="scss">
+  @use "sass:string";
+
+  @use "~/styles/app.scss" as app;
+
+  // Same frame as the hero of the topic pages
+  $home-video: (
+    // Starts at the top of the page, under the fixed header
+    padding-inline: var(--padding-inline),
+    _subclasses: (
+      '.frame': (
+        position: relative,
+        display: block,
+        overflow: hidden,
+        border-radius: 0.25rem,
+        background: oklch(0.2 0.02 230),
+        aspect-ratio: string.unquote('4 / 5'),
+        _responsive: (
+          sm: (
+            aspect-ratio: string.unquote('16 / 9'),
+          ),
+          xl: (
+            aspect-ratio: string.unquote('2 / 1'),
+          ),
+        ),
+      ),
+      '.cover, :global(video)': (
+        position: absolute,
+        inset: 0,
+        width: 100%,
+        height: 100%,
+        object-fit: cover,
+      ),
+      ':global(video)': (
+        opacity: 0,
+        transition: opacity 0.4s ease,
+      ),
+      ':global(video.visible)': (
+        opacity: 1,
+      ),
+      '.control': (
+        position: absolute,
+        right: 1rem,
+        bottom: 1rem,
+        display: grid,
+        place-items: center,
+        width: 2.75rem,
+        height: 2.75rem,
+        padding: 0,
+        border: 0,
+        border-radius: 50%,
+        color: oklch(1 0 0),
+        background: oklch(0 0 0 / 0.45),
+        cursor: pointer,
+        transition: background 0.2s ease,
+        _subclasses: (
+          '&[hidden]': (
+            display: none,
+          ),
+          '&:hover': (
+            background: oklch(0 0 0 / 0.7),
+          ),
+          '&:focus-visible': (
+            outline: string.unquote('2px solid oklch(1 0 0)'),
+          ),
+        ),
+      ),
+      '.pause, .playing .play': (
+        display: none,
+      ),
+      '.playing .pause': (
+        display: block,
+      ),
+    ),
+  );
+
+  @include app.generate-component($home-video, '.home-video', app.$config, app.$theme);
+</style>

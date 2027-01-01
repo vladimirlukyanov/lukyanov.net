@@ -49,6 +49,9 @@ const UI = {
         sitemap: 'Sitemap',
         contact: 'Contact',
         new_tab: 'opens in a new tab',
+        video_play: 'Play video',
+        video_pause: 'Pause video',
+        video_alt: 'A man with a backpack walks along a track across a green mountain meadow, toward peaks in the clouds',
     },
     de: {
         site_title: 'Vladimir Lukyanov',
@@ -87,6 +90,9 @@ const UI = {
         sitemap: 'Sitemap',
         contact: 'Kontakt',
         new_tab: 'öffnet in einem neuen Tab',
+        video_play: 'Video abspielen',
+        video_pause: 'Video anhalten',
+        video_alt: 'Ein Mann mit Rucksack geht auf einem Feldweg über eine grüne Bergwiese, auf wolkenverhangene Gipfel zu',
     },
     ru: {
         site_title: 'Владимир Лукьянов',
@@ -125,6 +131,9 @@ const UI = {
         sitemap: 'Карта сайта',
         contact: 'Связаться',
         new_tab: 'откроется в новой вкладке',
+        video_play: 'Включить видео',
+        video_pause: 'Остановить видео',
+        video_alt: 'Мужчина с рюкзаком идёт по дороге через зелёный горный луг к вершинам в облаках',
     },
 } satisfies Record<Locale, Record<string, string>>;
 
