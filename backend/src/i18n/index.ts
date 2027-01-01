@@ -534,7 +534,7 @@ const CATEGORY_TEXT: Record<Locale, Record<PageCategory, CategoryText>> = {
         technology: {
             title: 'How I choose technology',
             description: 'Why I start with the people who know the business, when a rewrite isn’t worth paying for, and what I reach for when I get a blank page.',
-            image_alt: 'An illustration of a man with a phone in his hands, sitting on top of a laptop. The laptop and a large phone beside it show the same page about a spotted moth. Around them are big green leaves, red blossoms, a bee and a moth in flight.',
+            image_alt: 'An illustration of a man with a phone in his hands, sitting on top of a laptop. The laptop and a large phone beside it show the same page about a spotted moth. Around them are big green leaves, red blossoms, a green bird and a moth in flight.',
         },
         experiments: {
             title: 'My experiments',
@@ -561,7 +561,7 @@ const CATEGORY_TEXT: Record<Locale, Record<PageCategory, CategoryText>> = {
         technology: {
             title: 'So wähle ich Technologien aus',
             description: 'Warum ich bei den Menschen anfange, die das Geschäft kennen, wann sich ein Neubau nicht lohnt und wozu ich greife, wenn ich ein leeres Blatt bekomme.',
-            image_alt: 'Illustration: Ein Mann mit einem Telefon in den Händen sitzt auf einem Laptop. Der Laptop und ein großes Telefon daneben zeigen dieselbe Seite über einen gefleckten Nachtfalter. Ringsum große grüne Blätter, rote Blüten, eine Biene und ein fliegender Falter.',
+            image_alt: 'Illustration: Ein Mann mit einem Telefon in den Händen sitzt auf einem Laptop. Der Laptop und ein großes Telefon daneben zeigen dieselbe Seite über einen gefleckten Nachtfalter. Ringsum große grüne Blätter, rote Blüten, ein grüner Vogel und ein fliegender Falter.',
         },
         experiments: {
             title: 'Meine Experimente',
@@ -588,7 +588,7 @@ const CATEGORY_TEXT: Record<Locale, Record<PageCategory, CategoryText>> = {
         technology: {
             title: 'Как я выбираю технологии',
             description: 'Почему я начинаю с людей, которые знают бизнес, когда не стоит платить за переделку и что я беру, когда передо мной чистый лист.',
-            image_alt: 'Иллюстрация: мужчина с телефоном в руках сидит на крышке ноутбука. На ноутбуке и на большом телефоне рядом открыта одна и та же страница о пятнистом мотыльке. Вокруг большие зелёные листья, красные цветы, пчела и летящий мотылёк.',
+            image_alt: 'Иллюстрация: мужчина с телефоном в руках сидит на крышке ноутбука. На ноутбуке и на большом телефоне рядом открыта одна и та же страница о пятнистом мотыльке. Вокруг большие зелёные листья, красные цветы, зелёная птица и летящий мотылёк.',
         },
         experiments: {
             title: 'Мои эксперименты',
