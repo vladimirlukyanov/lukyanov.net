@@ -47,7 +47,7 @@ const others = SECTION_CATEGORIES[section].filter((other) => other !== category)
             {!Content && posts.length === 0 && <p class="empty">{ui.no_stories_yet}</p>}
         </div>
         {Content && (
-            <Text lead>
+            <Text>
                 {images && <Cover slot="cover" {...images} alt={image_alt ?? ''}/>}
                 <Content/>
             </Text>

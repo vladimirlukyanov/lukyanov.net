@@ -4,18 +4,12 @@
 // wider than the text: the cover (slot "cover"), and in MDX
 //   import Wide from '~/components/article/wide.astro';
 //   <Wide>![Description](./picture.jpg)</Wide>
-interface Props {
-    /** Shows the first paragraph larger and quieter, as an introduction */
-    lead?: boolean;
-}
-
-const {lead = false} = Astro.props;
 ---
 
 <div class="article-text">
     <div class="column">
         <slot name="cover"/>
-        <div class:list={['content', 'serif', {lead}]}><slot/></div>
+        <div class="content serif"><slot/></div>
     </div>
 </div>
 
@@ -42,42 +36,17 @@ const {lead = false} = Astro.props;
           ),
         ),
       ),
-      // The lines are long on large screens, so the letters and the space between lines grow too
+      // Text size, line height and spacing are SCSSLEON's own
       '.content': (
-        font-size: 1.1875rem,
-        line-height: 1.55,
-        _responsive: (
-          lg: (
-            font-size: 1.3125rem,
-            line-height: 1.65,
-          ),
-          xl: (
-            font-size: 1.5rem,
-            line-height: 1.7,
-          ),
-        ),
         _subclasses: (
-          ':global(p), :global(li)': (
-            line-height: inherit,
-          ),
-          ':global(> p)': (
-            margin-bottom: 0.9em,
-          ),
-          '&.lead > :global(p:first-child)': (
-            margin-top: 0,
-            font-size: 1.2em,
-            line-height: 1.5,
-            color: var(--ink-muted),
-          ),
           // Links in the text; the contact button and the stages have their own look
           ':global(p:not([class]) a)': (
             color: var(--accent),
           ),
           ':global(blockquote)': (
-            margin: 1.75em 0,
+            margin: 2rem 0,
             padding-left: 1.25rem,
             border-left: string.unquote('3px solid var(--xii-accent)'),
-            font-size: 1.15em,
             font-style: italic,
           ),
           ':global(table)': (
@@ -91,9 +60,6 @@ const {lead = false} = Astro.props;
             _responsive: (
               md: (
                 font-size: 1rem,
-              ),
-              xl: (
-                font-size: 1.125rem,
               ),
             ),
           ),
