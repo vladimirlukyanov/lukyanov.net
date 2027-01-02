@@ -84,12 +84,19 @@ const items = parts.map((part) => {
     _subclasses: (
       '.text': (
         margin: 0,
-        font-size: clamp(1.625rem, 1.1rem + 2.2vw, 3.125rem),
+        // Phones: small enough that a keyword and its image rarely leave half a line empty
+        font-size: clamp(1.4375rem, 0.5rem + 3.5vw, 3.125rem),
         font-weight: 400,
-        line-height: 1.5,
+        line-height: 1.4,
         letter-spacing: -0.015em,
         color: var(--ink-muted),
         text-wrap: pretty,
+        _responsive: (
+          md: (
+            font-size: clamp(1.625rem, 1.1rem + 2.2vw, 3.125rem),
+            line-height: 1.5,
+          ),
+        ),
       ),
       // The image never wraps apart from the last word
       '.end': (
