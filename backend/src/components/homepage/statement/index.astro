@@ -84,8 +84,9 @@ const items = parts.map((part) => {
     _subclasses: (
       '.text': (
         margin: 0,
-        // Phones: small enough that a keyword and its image rarely leave half a line empty
-        font-size: clamp(1.4375rem, 0.5rem + 3.5vw, 3.125rem),
+        // Phones: small enough that a keyword and its image rarely leave half a line empty.
+        // Below 393px the text shrinks with the screen, so narrow phones get the same line breaks.
+        font-size: clamp(1.125rem, 7.6vw - 0.425rem, max(1.4375rem, 0.5rem + 3.5vw)),
         font-weight: 400,
         line-height: 1.4,
         letter-spacing: -0.015em,
