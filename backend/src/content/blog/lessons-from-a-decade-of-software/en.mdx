@@ -1,27 +1,50 @@
 ---
-title: "Lessons from a decade of building software"
-description: "The habits that held up, the ones I dropped, and what I would tell myself on day one."
+title: "The main lesson from a decade of building software"
+description: "AI can suggest a tool in seconds, and it’s often just the popular one. Why I pick simple technology that’s easy to maintain."
 category: career
 topics: [work, meet]
 featured: false
 image:
   url: "./cover.jpg"
   alt: "Abstract rust and peach shapes"
-published_date: 2026-09-30
+published_date: 2027-01-02
 ---
 
-_This is a placeholder post. Replace it with your own writing._
+After more than ten years of building software, I have one main rule. If a technology is simple and it does the job, use it.
 
-The habits that held up, the ones I dropped, and what I would tell myself on day one. This paragraph is sample text that shows how body copy looks on the page: a comfortable line length, generous leading and a serif rhythm that makes long reads easy.
+It sounds obvious. It’s also getting harder to follow, because building something complicated has never been so easy.
 
-## A section heading
+## Popular isn’t the same as right
 
-Short sections, clear headings and the occasional list keep a long piece readable:
+With AI, you can have a working version of almost anything in very little time. You can also ask it which tools to use, and it will give you a confident answer.
 
-- One idea per paragraph
-- Concrete examples over abstractions
-- A clear takeaway at the end
+That answer is often whatever is popular on the market. Popular tools can be very good. But the AI may not know that your website has twenty pages, or that one person is going to look after it. It can recommend something built for a company with a hundred developers, and make it sound perfectly reasonable.
 
-> A pull quote adds a pause in the middle of a long story.
+So the work has shifted. Writing the code takes less of the effort now. Figuring out which of the possible options is the best one for this project still takes judgment.
 
-Close with what you learned and what you would do differently next time.
+## Why I use Astro
+
+For front-end work, I chose [Astro](https://astro.build/), and this website is built with it. It covers everything I need here: articles, three languages, and a bit of JavaScript in the few places that call for it.
+
+What I value most is what comes afterwards. It’s easy to support and easy to maintain. When I open the project to change something, I want to spend my time on the change.
+
+I’ve written more about that in [How I choose technology](/meet-vladimir/technology/).
+
+## Questions I’d ask first
+
+Before you add another tool to a project, whether a person or an AI suggested it, try these.
+
+- What problem does it solve that you have today?
+- Could something you already use do the same job?
+- Who’s going to maintain it, and will they understand it?
+- What happens if you leave it out?
+
+The last one is my favorite. Quite often, the answer is “nothing.”
+
+## Keep it simple
+
+Over-engineering rarely looks like a mistake while you’re doing it. Every extra layer comes with a good reason. Then, one day, you want to change one small thing and have to go through all of them.
+
+Simple doesn’t mean unfinished or careless. It means that every part is there because the project needs it, and that the next person can see why.
+
+That’s the rule I try to follow in everything I build. AI has made it easy to add things. Somebody still has to decide what to leave out.
