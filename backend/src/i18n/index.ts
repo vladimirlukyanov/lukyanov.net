@@ -18,7 +18,7 @@ const UI = {
     en: {
         site_title: 'Vladimir Lukyanov',
         site_title_suffix: 'Notes on software, infrastructure and ideas',
-        site_description: 'Personal website of Vladimir Lukyanov: notes on software, infrastructure, open source and the books and ideas behind them.',
+        site_description: 'Personal website of Vladimir Lukyanov: notes on software, infrastructure, open source and the ideas behind them.',
         site_keywords: 'Vladimir Lukyanov, software engineer, blog, software development, infrastructure, open source, SCSSLEON',
         tagline: 'Notes',
         home: 'home',
@@ -66,7 +66,7 @@ const UI = {
     de: {
         site_title: 'Vladimir Lukyanov',
         site_title_suffix: 'Notizen über Software, Infrastruktur und Ideen',
-        site_description: 'Persönliche Website von Vladimir Lukyanov: Notizen über Software, Infrastruktur, Open Source und die Bücher und Ideen dahinter.',
+        site_description: 'Persönliche Website von Vladimir Lukyanov: Notizen über Software, Infrastruktur, Open Source und die Ideen dahinter.',
         site_keywords: 'Vladimir Lukyanov, Softwareentwickler, Blog, Softwareentwicklung, Infrastruktur, Open Source, SCSSLEON',
         tagline: 'Notizen',
         home: 'Startseite',
@@ -114,7 +114,7 @@ const UI = {
     ru: {
         site_title: 'Владимир Лукьянов',
         site_title_suffix: 'Заметки о программировании, инфраструктуре и идеях',
-        site_description: 'Личный сайт Владимира Лукьянова: заметки о программировании, инфраструктуре, open source, а также о книгах и идеях, которые за этим стоят.',
+        site_description: 'Личный сайт Владимира Лукьянова: заметки о программировании, инфраструктуре, open source и об идеях, которые за этим стоят.',
         site_keywords: 'Владимир Лукьянов, программист, блог, разработка программного обеспечения, инфраструктура, open source, SCSSLEON',
         tagline: 'Заметки',
         home: 'главная',
@@ -195,9 +195,13 @@ export const post_slug = (post: Post): string => post.id.split('/')[0];
 export const post_locale = (post: Post): Locale => post.id.split('/')[1] as Locale;
 export const post_url = (post: Post): string => locale_url(post_locale(post), post_slug(post));
 
+/** False for a post whose topic pages are all hidden (HIDDEN_SECTIONS in consts.ts). */
+const is_visible = ({data: {topics}}: Post): boolean =>
+    topics.length === 0 || topics.some((topic) => SECTIONS.includes(topic));
+
 /** All posts in a locale, newest first. */
 export async function get_posts(locale: Locale): Promise<Post[]> {
-    return (await getCollection('blog', (post) => post_locale(post) === locale))
+    return (await getCollection('blog', (post) => post_locale(post) === locale && is_visible(post)))
         .sort((a, b) => b.data.published_date.valueOf() - a.data.published_date.valueOf());
 }
 

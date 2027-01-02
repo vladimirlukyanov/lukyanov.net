@@ -1,7 +1,7 @@
 import {z} from 'astro/zod';
 import {defineCollection} from 'astro:content';
 import {glob} from 'astro/loaders';
-import {CATEGORIES, SECTIONS} from './consts';
+import {ALL_SECTIONS, CATEGORIES} from './consts';
 
 const blog = defineCollection({
     loader: glob({base: './src/content/blog', pattern: '**/*.mdx'}),
@@ -11,7 +11,7 @@ const blog = defineCollection({
         // Also the post's page in the menu, when it has one (SECTION_CATEGORIES in consts.ts)
         category: z.enum(CATEGORIES),
         // The pages that list the post: /work/, /meet-vladimir/, /books/
-        topics: z.array(z.enum(SECTIONS)).default([]),
+        topics: z.array(z.enum(ALL_SECTIONS)).default([]),
         featured: z.boolean().optional().default(false),
         image: z
             .object({

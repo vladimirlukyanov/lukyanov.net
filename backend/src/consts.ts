@@ -27,8 +27,13 @@ export const BUSINESS: {address: readonly string[]; tax_id: string; phone: strin
 
 // Topic pages in the main menu, in menu order. Their text lives in src/i18n (SECTION_TEXT).
 // A post is listed on a page when its frontmatter has the page in `topics`.
-export const SECTIONS = ['work', 'meet', 'books'] as const;
-export type Section = typeof SECTIONS[number];
+export const ALL_SECTIONS = ['work', 'meet', 'books'] as const;
+export type Section = typeof ALL_SECTIONS[number];
+
+// Topic pages switched off for now: no page, no menu item, and posts that belong only to them are hidden too.
+// Empty the list to bring them back.
+const HIDDEN_SECTIONS: readonly Section[] = ['books'];
+export const SECTIONS = ALL_SECTIONS.filter((section) => !HIDDEN_SECTIONS.includes(section));
 
 // Every post has one category (`category` in its frontmatter), with the same key in every language.
 // The names are in src/i18n (CATEGORY_LABELS).
