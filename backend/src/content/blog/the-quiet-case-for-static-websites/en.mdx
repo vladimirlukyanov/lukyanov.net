@@ -1,27 +1,46 @@
 ---
 title: "The quiet case for static websites"
-description: "Static pages are fast, cheap and nearly impossible to break. Why I still build most sites this way."
+description: "Static pages are fast, cheap and hard to break. Why I built this site that way, and where it gets awkward."
 category: development
 topics: [work]
 featured: false
 image:
   url: "./cover.jpg"
   alt: "Abstract sand and blue shapes"
-published_date: 2026-11-05
+published_date: 2027-01-02
 ---
 
-_This is a placeholder post. Replace it with your own writing._
+When you opened this page, nothing on my side had to think about it.
 
-Static pages are fast, cheap and nearly impossible to break. Why I still build most sites this way. This paragraph is sample text that shows how body copy looks on the page: a comfortable line length, generous leading and a serif rhythm that makes long reads easy.
+The file was already written. CloudFront, Amazon’s delivery network, sent you a copy from a server near you. There was no database to ask and no template to fill in. All of that work happened once, on my own computer, before I published the site.
 
-## A section heading
+That’s what a static website is. For a site like this one, I think it’s the right place to start.
 
-Short sections, clear headings and the occasional list keep a long piece readable:
+## What you get
 
-- One idea per paragraph
-- Concrete examples over abstractions
-- A clear takeaway at the end
+The HTML of my longer article about [choosing technology](/meet-vladimir/technology/) is about 12 KB by the time it reaches your browser. That’s less than most photographs on the web, and it’s the part you came to read.
 
-> A pull quote adds a pause in the middle of a long story.
+A busy day looks much like a quiet one, because sending a finished file is about the easiest thing you can ask of a server. There’s also no admin login here for someone to guess the password to, and no plugin that needs an update before the weekend.
 
-Close with what you learned and what you would do differently next time.
+## How a change goes live
+
+I run one command. It builds every page in three languages, then uploads the images and styles first and the pages last. That way, a page never points to a file that hasn’t arrived yet. If a step fails, the publishing stops there.
+
+Nothing gets deleted along the way. Files I no longer need stay online until I run a separate command to clean them up. It’s a little untidy, and I like it that way. Someone who opened a page a minute before I published should still get all of its pictures.
+
+## Where it gets awkward
+
+Some things that are easy with a server need another answer here.
+
+- **Moving a page.** I renamed a section of this site recently. The storage can’t forward visitors by itself, so the build leaves a tiny page at the old address that sends them on.
+- **Search.** Every page carries a short list of my posts, and your browser does the searching. That works for a handful of posts. With thousands of them, I’d need something else.
+- **Contact.** A form needs something on the other end to receive it. I give you an email address instead.
+- **Typos.** Fixing a single comma means building the whole site again.
+
+## When I’d choose something else
+
+If a page depends on who’s looking at it, or on what happened a minute ago, a finished file won’t do. A shopping cart, a stock level and a customer account all need a server behind them.
+
+It doesn’t have to be all or nothing, though. An online store can have a live checkout and still serve its buying guides as plain files.
+
+So before I pick a tool, I ask two questions. How often does this page change, and who changes it? For this site, the answers are “now and then” and “me.” A folder of files handles that very well.

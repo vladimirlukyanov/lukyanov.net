@@ -1,27 +1,95 @@
 ---
 title: "SCSSLEON: Entwurf eines konfigurationsgesteuerten CSS-Frameworks"
-description: "Was ich beim Bau eines Frameworks gelernt habe, in dem Komponenten als Sass-Maps statt als handgeschriebene Selektoren beschrieben werden."
+description: "Was einfacher und was schwieriger wurde, seit ich Komponenten als Sass-Maps beschreibe, statt Selektoren von Hand zu schreiben."
 category: development
 topics: [work]
 featured: false
 image:
   url: "./cover.jpg"
   alt: "Abstrakte Formen in Violett und Koralle"
-published_date: 2026-11-20
+published_date: 2027-01-02
 ---
 
-_Dies ist ein Platzhalterbeitrag. Ersetze ihn durch deinen eigenen Text._
+Die erste Version von [SCSSLEON](https://github.com/nulllogic/scssleon) war eine README. Ich habe sie im Januar 2013 veröffentlicht, und sie beschrieb das Projekt als „1200px CSS framework“. CSS war keines dabei. Das kam ein Jahr später.
 
-Was ich beim Bau eines Frameworks gelernt habe, in dem Komponenten als Sass-Maps statt als handgeschriebene Selektoren beschrieben werden. Dieser Absatz ist Beispieltext und zeigt, wie Fließtext auf der Seite wirkt: eine angenehme Zeilenlänge, großzügiger Zeilenabstand und ein Serifenrhythmus, der lange Texte leicht lesbar macht.
+Seitdem hatte das Projekt mehrere Namen und mehr als tausend Commits. Die Idee, auf der es heute beruht, ist viel jünger. Sie tauchte im Februar 2024 auf, als kleines Stück Code, das aus einer Liste von Einstellungen eine Komponente macht.
 
-## Eine Zwischenüberschrift
+## Eine Komponente ist eine Liste
 
-Kurze Abschnitte, klare Überschriften und gelegentlich eine Liste halten einen langen Text lesbar:
+Normalerweise gestaltet man eine Komponente, indem man Selektoren schreibt. Man schreibt einen Block für die Komponente, einen weiteren für größere Bildschirme und noch einen für das dunkle Theme.
 
-- Eine Idee pro Absatz
-- Konkrete Beispiele statt Abstraktionen
-- Am Ende eine klare Erkenntnis
+In SCSSLEON beschreibst du die Komponente an einer Stelle, als Sass-Map. Hier ist ein kleiner Hinweiskasten:
 
-> Ein hervorgehobenes Zitat schafft eine Pause mitten in einem langen Text.
+```scss
+$note: (
+  --padding: 1rem,
+  padding: var(--padding),
+  background: var(--background),
+  _responsive: (
+    md: (
+      --padding: 2rem,
+    ),
+  ),
+  _colors: (
+    light: (
+      background: white,
+    ),
+    dark: (
+      background: black,
+    ),
+  ),
+);
 
-Schließe mit dem, was du gelernt hast und was du beim nächsten Mal anders machen würdest.
+@include app.generate-component($note, '.note', app.$config, app.$theme);
+```
+
+Und dieses CSS kommt dabei heraus:
+
+```css
+.note {
+  --xii-padding: 1rem;
+  padding: var(--xii-padding);
+  background: var(--xii-background);
+}
+@media (min-width: 768px) {
+  .note {
+    --xii-padding: 2rem;
+  }
+}
+.note:where([data-theme=light], [data-theme=light] *) {
+  --xii-background: white;
+}
+.note:where([data-theme=dark], [data-theme=dark] *) {
+  --xii-background: black;
+}
+```
+
+Schlüssel, die mit einem Unterstrich beginnen, haben eine besondere Bedeutung. Aus `_responsive` werden Media Queries und aus `_colors` werden Themes. Das Präfix `xii` verhindert, dass die Variablen mit denen von jemand anderem kollidieren.
+
+## Was einfacher wurde
+
+Alles über den Hinweiskasten steht an einer Stelle. Um zu sehen, was im dunklen Theme passiert, muss ich nicht weiter unten in der Datei nach einem anderen Selektor suchen.
+
+Die Komponenten des Frameworks selbst sind sehr kurz geworden. Ohne das Drumherum besteht die Datei für Buttons aus einer einzigen Zeile. Wie ein Button aussieht, steht im Theme, und auch das Theme ist eine Map. Du kannst darin einen einzelnen Wert ändern, ohne einen Selektor zu schreiben, der sich gegen meinen durchsetzen muss.
+
+Und ein Tippfehler hat die Chance, sich zu melden. Schreibe ich `mdd` statt `md`, gibt der Build eine Warnung aus. In gewöhnlichem CSS bleibt ein Fehler in einer Media Query meistens einfach still liegen.
+
+## Was schwieriger wurde
+
+Eine Sass-Map sieht aus wie CSS, ist aber keines. Aus Semikolons werden Kommas, und Selektoren werden zu Text in Anführungszeichen. Wenn du ein paar Zeilen aus den Entwicklertools deines Browsers kopierst, musst du sie erst übersetzen.
+
+Auch manche Werte brauchen Hilfe. Auf dieser Website sieht eine Berechnung mit einer Variablen so aus:
+
+```scss
+padding-block: string.unquote('calc(var(--xii-header-offset) + 3rem) 5rem'),
+```
+
+Ich werde nicht so tun, als wäre das hübsch.
+
+Und man muss erst ein kleines Vokabular lernen, bevor das alles einen Sinn ergibt. Wenn du CSS gern von Hand schreibst und dein Projekt klein ist, brauchst du so ein Framework vielleicht gar nicht.
+
+## Der Test auf einer echten Website
+
+Die Seite, die du gerade liest, ist so gestaltet, von der Kopfzeile bis zu dem Kasten mit meinem Namen unter dem Titel. Mit dem eigenen Framework eine echte Website zu bauen ist eine gute Methode, um herauszufinden, welche Teile man lieber niemandem erklären möchte.
+
+Wenn du dich umsehen möchtest: Der [Code liegt auf GitHub](https://github.com/nulllogic/scssleon). Inzwischen ist auch CSS dabei.

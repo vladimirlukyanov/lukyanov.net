@@ -1,27 +1,46 @@
 ---
 title: "Ein leises Plädoyer für statische Websites"
-description: "Statische Seiten sind schnell, günstig und kaum kaputtzukriegen. Warum ich die meisten Websites immer noch so baue."
+description: "Statische Seiten sind schnell, günstig und schwer kaputtzukriegen. Warum ich diese Website so gebaut habe und wo es umständlich wird."
 category: development
 topics: [work]
 featured: false
 image:
   url: "./cover.jpg"
   alt: "Abstrakte Formen in Sand und Blau"
-published_date: 2026-11-05
+published_date: 2027-01-02
 ---
 
-_Dies ist ein Platzhalterbeitrag. Ersetze ihn durch deinen eigenen Text._
+Als du diese Seite geöffnet hast, musste auf meiner Seite nichts darüber nachdenken.
 
-Statische Seiten sind schnell, günstig und kaum kaputtzukriegen. Warum ich die meisten Websites immer noch so baue. Dieser Absatz ist Beispieltext und zeigt, wie Fließtext auf der Seite wirkt: eine angenehme Zeilenlänge, großzügiger Zeilenabstand und ein Serifenrhythmus, der lange Texte leicht lesbar macht.
+Die Datei war längst fertig. CloudFront, das Auslieferungsnetz von Amazon, hat dir eine Kopie von einem Server in deiner Nähe geschickt. Es gab keine Datenbank zu befragen und keine Vorlage auszufüllen. Diese Arbeit ist ein einziges Mal passiert, auf meinem eigenen Computer, bevor ich die Website veröffentlicht habe.
 
-## Eine Zwischenüberschrift
+Das ist eine statische Website. Für eine Seite wie diese halte ich das für den richtigen Ausgangspunkt.
 
-Kurze Abschnitte, klare Überschriften und gelegentlich eine Liste halten einen langen Text lesbar:
+## Was du davon hast
 
-- Eine Idee pro Absatz
-- Konkrete Beispiele statt Abstraktionen
-- Am Ende eine klare Erkenntnis
+Das HTML meines längeren Artikels darüber, [wie ich Technologien auswähle](/de/meet-vladimir/technology/), ist ungefähr 12 KB groß, wenn es in deinem Browser ankommt. Das ist weniger als die meisten Fotos im Web, und es ist der Teil, für den du gekommen bist.
 
-> Ein hervorgehobenes Zitat schafft eine Pause mitten in einem langen Text.
+Ein Tag mit viel Andrang sieht fast genauso aus wie ein ruhiger, denn eine fertige Datei zu verschicken gehört zum Einfachsten, was man von einem Server verlangen kann. Außerdem gibt es hier keinen Admin-Login, dessen Passwort jemand erraten könnte, und kein Plugin, das noch vor dem Wochenende ein Update braucht.
 
-Schließe mit dem, was du gelernt hast und was du beim nächsten Mal anders machen würdest.
+## Wie eine Änderung online geht
+
+Ich führe einen Befehl aus. Er baut jede Seite in drei Sprachen, lädt dann zuerst die Bilder und Stile hoch und ganz zum Schluss die Seiten. So verweist eine Seite nie auf eine Datei, die noch nicht angekommen ist. Wenn ein Schritt fehlschlägt, endet die Veröffentlichung an dieser Stelle.
+
+Gelöscht wird dabei nichts. Dateien, die ich nicht mehr brauche, bleiben online, bis ich sie mit einem eigenen Befehl aufräume. Das ist ein bisschen unordentlich, und mir gefällt es so. Wer eine Seite eine Minute vor der Veröffentlichung geöffnet hat, soll trotzdem alle Bilder bekommen.
+
+## Wo es umständlich wird
+
+Manches, was mit einem Server einfach ist, braucht hier eine andere Lösung.
+
+- **Eine Seite verschieben.** Vor Kurzem habe ich einen Bereich dieser Website umbenannt. Der Speicher kann Besucher nicht von selbst weiterleiten, deshalb hinterlässt der Build an der alten Adresse eine winzige Seite, die sie weiterschickt.
+- **Suche.** Jede Seite bringt eine kurze Liste meiner Beiträge mit, und dein Browser übernimmt das Suchen. Für eine Handvoll Beiträge funktioniert das. Bei Tausenden bräuchte ich etwas anderes.
+- **Kontakt.** Ein Formular braucht jemanden am anderen Ende, der es entgegennimmt. Ich gebe dir stattdessen eine E-Mail-Adresse.
+- **Tippfehler.** Um ein einziges Komma zu korrigieren, baue ich die ganze Website neu.
+
+## Wann ich etwas anderes wählen würde
+
+Wenn eine Seite davon abhängt, wer sie gerade ansieht oder was vor einer Minute passiert ist, reicht eine fertige Datei nicht aus. Ein Warenkorb, ein Lagerbestand und ein Kundenkonto brauchen einen Server im Hintergrund.
+
+Es muss aber nicht alles oder nichts sein. Ein Onlineshop kann einen dynamischen Bezahlvorgang haben und seine Kaufratgeber trotzdem als einfache Dateien ausliefern.
+
+Bevor ich mich für ein Werkzeug entscheide, stelle ich deshalb zwei Fragen. Wie oft ändert sich diese Seite, und wer ändert sie? Bei dieser Website lauten die Antworten „ab und zu“ und „ich“. Damit kommt ein Ordner voller Dateien sehr gut zurecht.

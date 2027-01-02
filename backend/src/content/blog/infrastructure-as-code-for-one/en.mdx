@@ -7,21 +7,62 @@ featured: false
 image:
   url: "./cover.jpg"
   alt: "Abstract green and ochre shapes"
-published_date: 2026-10-18
+published_date: 2027-01-02
 ---
 
-_This is a placeholder post. Replace it with your own writing._
+This website has one author and a few dozen pages. It also has a Terraform file that describes its storage, its delivery network, its DNS records and its security headers.
 
-Terraform, S3 and CloudFront for a personal site: overkill, or the simplest thing that keeps working? This paragraph is sample text that shows how body copy looks on the page: a comfortable line length, generous leading and a serif rhythm that makes long reads easy.
+I know how that sounds.
 
-## A section heading
+I could have clicked all of it together in the AWS console. A year later, I’d just have to remember what I clicked.
 
-Short sections, clear headings and the occasional list keep a long piece readable:
+## What’s in the file
 
-- One idea per paragraph
-- Concrete examples over abstractions
-- A clear takeaway at the end
+The files of this site sit in an S3 bucket. CloudFront delivers them, Route 53 handles the domain, and a certificate takes care of the padlock in your browser. A second, smaller setup next to it serves large files from its own address.
 
-> A pull quote adds a pause in the middle of a long story.
+Most of the work happens in [a Terraform module](https://github.com/nulllogic/terraform-aws-website-static-cloudfront-s3) I’ve been maintaining since December 2023. The site’s own file mostly has to say what’s particular to this site. Here’s the heart of it, slightly shortened:
 
-Close with what you learned and what you would do differently next time.
+```hcl
+main = {
+  domain       = "lukyanov.net"
+  www_redirect = true
+
+  cloudfront = {
+    # Pages: 1 day, refreshed after each deploy
+    default_cache_policy = "html"
+
+    # Files with a hash in their name never change: 1 year
+    cache_rules = [
+      { path_pattern = "/_astro/*", cache_policy = "astro-assets" },
+    ]
+  }
+}
+```
+
+That’s the whole caching strategy, with the reasons written next to it.
+
+## The comments earn their keep
+
+My favorite line in the file isn’t code. It’s a note above the domain’s text records, and it says to keep every one of them there.
+
+One of those records tells the world who may send email for my domain. Another proves to Google that the domain is mine. AWS stores them together as a single DNS record, so adding one carelessly can wipe out the other. The website would look fine, and my email could start landing in spam.
+
+In a web console, that’s a text box. In a file, it’s a text box with a warning on it.
+
+The same goes for changes. When I put a video on the homepage on New Year’s Day, the site’s security header had to change as well. It lists what a page is allowed to load, and video wasn’t on the list. That one rule was saved together with the video, so if I ever wonder why it’s there, the history will tell me.
+
+## What it costs
+
+Terraform keeps its own record of everything it created. Change something by hand in the console, and that record no longer matches reality. Sooner or later, you have to sort out the difference.
+
+It’s also quick to apply a mistake. Terraform shows a plan before it changes anything, and the plan is only useful if you read it.
+
+And writing a module takes a lot longer than setting up one website. Mine has nearly 150 commits behind it. That’s a strange way to save time on a single bucket.
+
+## So, is it overkill?
+
+For one small site that rarely changes, probably. A hosting service with a deploy button will get you online this afternoon.
+
+It started to make sense for me with the next site. [nulllab.net](https://nulllab.net) and [nulllogic.net](https://nulllogic.net) run on the same module, so when I fix something for one of them, the others can have the fix, too.
+
+If you’re setting up your first site, start with the button. When you catch yourself trying to remember what you clicked last time, write it down in a file.

@@ -1,27 +1,95 @@
 ---
 title: "SCSSLEON: designing a config-driven CSS framework"
-description: "What I learned building a framework where components are described as Sass maps instead of hand-written selectors."
+description: "What got easier, and what got harder, when I started describing components as Sass maps instead of writing selectors by hand."
 category: development
 topics: [work]
 featured: false
 image:
   url: "./cover.jpg"
   alt: "Abstract violet and coral shapes"
-published_date: 2026-11-20
+published_date: 2027-01-02
 ---
 
-_This is a placeholder post. Replace it with your own writing._
+The first version of [SCSSLEON](https://github.com/nulllogic/scssleon) was a README. I published it in January 2013, and it described the project as a “1200px CSS framework.” There was no CSS in it. That arrived a year later.
 
-What I learned building a framework where components are described as Sass maps instead of hand-written selectors. This paragraph is sample text that shows how body copy looks on the page: a comfortable line length, generous leading and a serif rhythm that makes long reads easy.
+Since then, the project has had several names and more than a thousand commits. The idea it’s built around today is much younger. It showed up in February 2024, as a small piece of code that turns a list of settings into a component.
 
-## A section heading
+## A component is a list
 
-Short sections, clear headings and the occasional list keep a long piece readable:
+Normally, you style a component by writing selectors. You write one block for the component, another for larger screens, and another for the dark theme.
 
-- One idea per paragraph
-- Concrete examples over abstractions
-- A clear takeaway at the end
+In SCSSLEON, you describe the component in one place, as a Sass map. Here’s a small note box:
 
-> A pull quote adds a pause in the middle of a long story.
+```scss
+$note: (
+  --padding: 1rem,
+  padding: var(--padding),
+  background: var(--background),
+  _responsive: (
+    md: (
+      --padding: 2rem,
+    ),
+  ),
+  _colors: (
+    light: (
+      background: white,
+    ),
+    dark: (
+      background: black,
+    ),
+  ),
+);
 
-Close with what you learned and what you would do differently next time.
+@include app.generate-component($note, '.note', app.$config, app.$theme);
+```
+
+And here’s the CSS that comes out:
+
+```css
+.note {
+  --xii-padding: 1rem;
+  padding: var(--xii-padding);
+  background: var(--xii-background);
+}
+@media (min-width: 768px) {
+  .note {
+    --xii-padding: 2rem;
+  }
+}
+.note:where([data-theme=light], [data-theme=light] *) {
+  --xii-background: white;
+}
+.note:where([data-theme=dark], [data-theme=dark] *) {
+  --xii-background: black;
+}
+```
+
+Keys that start with an underscore have a special meaning. `_responsive` becomes media queries and `_colors` becomes themes. The `xii` prefix keeps the variables from colliding with anyone else’s.
+
+## What got easier
+
+Everything about the note box is in one place. To see what happens in the dark theme, I don’t have to hunt for another selector further down the file.
+
+The framework’s own components got very short. Take away the setup, and the file for buttons is a single line. What a button looks like lives in the theme, and the theme is a map, too. You can change one value in it without writing a selector that has to win against mine.
+
+And a typo has a chance to speak up. If I write `mdd` instead of `md`, the build prints a warning. In plain CSS, a mistake in a media query tends to just sit there quietly.
+
+## What got harder
+
+A Sass map looks like CSS, but it isn’t CSS. Semicolons become commas, and selectors become text in quotes. If you copy a few lines from your browser’s developer tools, you have to translate them first.
+
+Some values need help, too. On this site, a calculation that uses a variable looks like this:
+
+```scss
+padding-block: string.unquote('calc(var(--xii-header-offset) + 3rem) 5rem'),
+```
+
+I’m not going to pretend that’s pretty.
+
+And there’s a small vocabulary to learn before any of it makes sense. If you’re comfortable writing CSS by hand and your project is small, you may not need a framework like this at all.
+
+## Trying it on a real site
+
+The page you’re reading is styled this way, from the header to the box with my name under the title. Building a real site with your own framework is a good way to find out which parts you’d rather not explain to anyone.
+
+If you’d like to look around, the [code is on GitHub](https://github.com/nulllogic/scssleon). These days, it comes with CSS.

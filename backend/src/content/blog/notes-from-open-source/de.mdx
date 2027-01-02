@@ -1,27 +1,47 @@
 ---
 title: "Notizen aus der Pflege von Open-Source-Projekten"
-description: "Kleine Bibliotheken, echte Nutzer und überraschend viel Arbeit hinter einer einzeiligen Korrektur."
+description: "Ein Schalter, der nicht ausschaltete, zwei Versionen um Mitternacht und überraschend viel Arbeit hinter einer einzeiligen Korrektur."
 category: open-source
 topics: [work]
 featured: false
 image:
   url: "./cover.jpg"
   alt: "Abstrakte Formen in Marineblau und Hellblau"
-published_date: 2026-08-25
+published_date: 2027-01-02
 ---
 
-_Dies ist ein Platzhalterbeitrag. Ersetze ihn durch deinen eigenen Text._
+Am 5. Dezember, ein paar Sekunden vor Mitternacht, war Version 1.1.1 eines kleinen Terraform-Moduls fertig. Vier Minuten später war Version 1.1.2 fertig, die einen Teil davon wieder zurücknahm.
 
-Kleine Bibliotheken, echte Nutzer und überraschend viel Arbeit hinter einer einzeiligen Korrektur. Dieser Absatz ist Beispieltext und zeigt, wie Fließtext auf der Seite wirkt: eine angenehme Zeilenlänge, großzügiger Zeilenabstand und ein Serifenrhythmus, der lange Texte leicht lesbar macht.
+[Das Modul](https://github.com/nulllogic/terraform-aws-website-static-cloudfront-s3) richtet statische Websites auf AWS ein. Auch diese Website läuft damit. Bei dem Fehler ging es um eine einzige Einstellung, und die Einstellung hieß „aus“.
 
-## Eine Zwischenüberschrift
+## Ein Schalter, der nicht schaltete
 
-Kurze Abschnitte, klare Überschriften und gelegentlich eine Liste halten einen langen Text lesbar:
+CloudFront, das Auslieferungsnetz von Amazon, bietet eine zusätzliche Cache-Schicht namens Origin Shield. Sie kostet extra, deshalb hat das Modul einen Schalter dafür. Stand der Schalter auf „aus“, ließ das Modul diesen Teil der Konfiguration einfach weg.
 
-- Eine Idee pro Absatz
-- Konkrete Beispiele statt Abstraktionen
-- Am Ende eine klare Erkenntnis
+Das klingt richtig. Was man nicht will, bestellt man nicht.
 
-> Ein hervorgehobenes Zitat schafft eine Pause mitten in einem langen Text.
+CloudFront versteht es anders. Wenn eine Website Origin Shield schon hat und die Konfiguration nichts dazu sagt, lässt CloudFront es weiterlaufen. In deiner Datei steht „aus“, und Amazon stellt es dir weiter in Rechnung.
 
-Schließe mit dem, was du gelernt hast und was du beim nächsten Mal anders machen würdest.
+## Die naheliegende Korrektur
+
+Version 1.1.1 erwähnte es also immer. Stand der Schalter auf „aus“, sagte das Modul das jetzt ausdrücklich.
+
+Das funktionierte, und es machte etwas anderes kaputt. Das Werkzeug, das Terraform mit AWS verbindet, merkt sich einen ausgeschalteten Teil nicht. Jedes Mal, wenn man Terraform fragte, was sich ändern würde, fand es wieder denselben Unterschied, auch wenn man gar nichts geändert hatte.
+
+Das klingt vielleicht harmlos. Aber die Liste der Änderungen ist das Einzige, was zwischen dir und einem Fehler auf einer laufenden Website steht. Wenn dort immer etwas steht, liest sie irgendwann niemand mehr.
+
+## Was am Ende übrig blieb
+
+Version 1.1.2 ließ den Teil wieder weg. Für alle, bei denen Origin Shield schon lief, habe ich in der Upgrade-Anleitung beschrieben, wie man es einmalig von Hand ausschaltet.
+
+Vergleicht man diese Einstellung im Code vor und nach dem Abend, unterscheidet sich nur ein Kommentar. Er erklärt, warum die naheliegende Korrektur nicht funktioniert, damit die nächste Person sie nicht erst ausprobieren muss. Gut möglich, dass die nächste Person ich bin.
+
+## Der Rest der Arbeit
+
+Ein kleines Projekt zu pflegen sieht oft so aus. Das liegt sonst noch auf dem Stapel:
+
+- **Updates.** Ungefähr jeder zwölfte Commit in [SCSSLEON](/de/scssleon-config-driven-css/), meinem CSS-Framework, stammt von einem Bot, der die Abhängigkeiten aktuell hält. Zusammenführen muss sie trotzdem jemand.
+- **Die Computer anderer Leute.** Ein Link auf `/About/` öffnet sich auf einem Mac problemlos, auch wenn die Seite eigentlich `/about/` heißt. Auf den meisten Webservern führt er zu einem 404-Fehler. [astro-linkhound](https://github.com/nulllogic/astro-linkhound), mein Link-Checker, sucht genau danach.
+- **Sagen, was schiefgelaufen ist.** Im Changelog zu 1.1.2 steht, dass 1.1.1 das Problem verursacht hat. Das schreibt man nicht besonders gern. Aber genau diesen Satz würdest du suchen, wenn du 1.1.1 installiert hättest.
+
+Nichts davon taucht in einer Liste von Funktionen auf. Ich würde trotzdem darauf achten, bevor ich das Projekt von jemand anderem benutze. Öffne das Changelog und schau nach, ob dort jemals ein Fehler zugegeben wird.

@@ -7,21 +7,62 @@ featured: false
 image:
   url: "./cover.jpg"
   alt: "Abstrakte Formen in Grün und Ocker"
-published_date: 2026-10-18
+published_date: 2027-01-02
 ---
 
-_Dies ist ein Platzhalterbeitrag. Ersetze ihn durch deinen eigenen Text._
+Diese Website hat einen Autor und ein paar Dutzend Seiten. Sie hat außerdem eine Terraform-Datei, die ihren Speicher, ihr Auslieferungsnetz, ihre DNS-Einträge und ihre Sicherheits-Header beschreibt.
 
-Terraform, S3 und CloudFront für eine persönliche Website: übertrieben oder die einfachste Lösung, die dauerhaft funktioniert? Dieser Absatz ist Beispieltext und zeigt, wie Fließtext auf der Seite wirkt: eine angenehme Zeilenlänge, großzügiger Zeilenabstand und ein Serifenrhythmus, der lange Texte leicht lesbar macht.
+Ich weiß, wie das klingt.
 
-## Eine Zwischenüberschrift
+Ich hätte mir das alles in der AWS-Konsole zusammenklicken können. Ein Jahr später müsste ich mich nur noch daran erinnern, was ich angeklickt habe.
 
-Kurze Abschnitte, klare Überschriften und gelegentlich eine Liste halten einen langen Text lesbar:
+## Was in der Datei steht
 
-- Eine Idee pro Absatz
-- Konkrete Beispiele statt Abstraktionen
-- Am Ende eine klare Erkenntnis
+Die Dateien dieser Website liegen in einem S3-Bucket. CloudFront liefert sie aus, Route 53 kümmert sich um die Domain, und ein Zertifikat sorgt für das Schloss in deinem Browser. Daneben gibt es eine zweite, kleinere Einrichtung, die große Dateien unter einer eigenen Adresse ausliefert.
 
-> Ein hervorgehobenes Zitat schafft eine Pause mitten in einem langen Text.
+Die meiste Arbeit erledigt [ein Terraform-Modul](https://github.com/nulllogic/terraform-aws-website-static-cloudfront-s3), das ich seit Dezember 2023 pflege. In der Datei der Website muss vor allem stehen, was an dieser Website besonders ist. Das ist ihr Kern, leicht gekürzt:
 
-Schließe mit dem, was du gelernt hast und was du beim nächsten Mal anders machen würdest.
+```hcl
+main = {
+  domain       = "lukyanov.net"
+  www_redirect = true
+
+  cloudfront = {
+    # Seiten: 1 Tag, nach jedem Deployment aufgefrischt
+    default_cache_policy = "html"
+
+    # Dateien mit einem Hash im Namen ändern sich nie: 1 Jahr
+    cache_rules = [
+      { path_pattern = "/_astro/*", cache_policy = "astro-assets" },
+    ]
+  }
+}
+```
+
+Das ist die ganze Caching-Strategie, und die Begründung steht gleich daneben.
+
+## Die Kommentare machen sich bezahlt
+
+Meine Lieblingszeile in der Datei ist gar kein Code. Es ist eine Notiz über den Text-Einträgen der Domain, und sie sagt, dass alle dort stehen bleiben müssen.
+
+Einer dieser Einträge legt fest, wer E-Mails für meine Domain verschicken darf. Ein anderer beweist Google, dass die Domain mir gehört. AWS speichert sie zusammen in einem einzigen DNS-Eintrag. Wer also unachtsam einen hinzufügt, kann den anderen löschen. Die Website sähe völlig in Ordnung aus, und meine E-Mails könnten im Spam landen.
+
+In einer Webkonsole ist das ein Textfeld. In einer Datei ist es ein Textfeld mit einem Warnschild.
+
+Für Änderungen gilt dasselbe. Als ich am Neujahrstag ein Video auf die Startseite gesetzt habe, musste sich auch der Sicherheits-Header der Website ändern. Er listet auf, was eine Seite laden darf, und Videos standen nicht auf der Liste. Diese eine Regel wurde zusammen mit dem Video gespeichert. Falls ich mich je frage, warum es sie gibt, verrät es mir der Verlauf.
+
+## Was es kostet
+
+Terraform führt selbst Buch über alles, was es angelegt hat. Sobald man in der Konsole etwas von Hand ändert, stimmt dieses Buch nicht mehr mit der Wirklichkeit überein. Früher oder später muss man den Unterschied klären.
+
+Auch ein Fehler ist schnell angewendet. Terraform zeigt einen Plan, bevor es etwas ändert, und der Plan nützt nur, wenn man ihn liest.
+
+Und ein Modul zu schreiben dauert viel länger, als eine Website einzurichten. In meinem stecken fast 150 Commits. Das ist eine seltsame Art, bei einem einzigen Bucket Zeit zu sparen.
+
+## Ist das nun übertrieben?
+
+Für eine einzelne kleine Website, die sich selten ändert, wahrscheinlich schon. Mit einem Hosting-Dienst, der einen Deploy-Button hat, bist du noch heute Nachmittag online.
+
+Für mich hat es sich ab der nächsten Website gelohnt. [nulllab.net](https://nulllab.net) und [nulllogic.net](https://nulllogic.net) laufen mit demselben Modul. Wenn ich also für eine von ihnen etwas repariere, können die anderen die Korrektur auch bekommen.
+
+Wenn du deine erste Website einrichtest, fang mit dem Button an. Und wenn du dich dabei ertappst, wie du dich zu erinnern versuchst, was du beim letzten Mal angeklickt hast, schreib es in eine Datei.

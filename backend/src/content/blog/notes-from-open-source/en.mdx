@@ -1,27 +1,47 @@
 ---
 title: "Notes from maintaining open source"
-description: "Small libraries, real users, and the surprising amount of work behind a one-line fix."
+description: "A switch that wouldn’t switch off, two versions around midnight, and the surprising amount of work behind a one-line fix."
 category: open-source
 topics: [work]
 featured: false
 image:
   url: "./cover.jpg"
   alt: "Abstract navy and pale blue shapes"
-published_date: 2026-08-25
+published_date: 2027-01-02
 ---
 
-_This is a placeholder post. Replace it with your own writing._
+On December 5, a few seconds before midnight, I finished version 1.1.1 of a small Terraform module. Four minutes later, I finished version 1.1.2, which took part of it back.
 
-Small libraries, real users, and the surprising amount of work behind a one-line fix. This paragraph is sample text that shows how body copy looks on the page: a comfortable line length, generous leading and a serif rhythm that makes long reads easy.
+[The module](https://github.com/nulllogic/terraform-aws-website-static-cloudfront-s3) sets up static websites on AWS. This site runs on it. The bug was about a single setting, and the setting was “off.”
 
-## A section heading
+## A switch that didn’t switch
 
-Short sections, clear headings and the occasional list keep a long piece readable:
+CloudFront, Amazon’s delivery network, has an optional extra layer of caching called Origin Shield. It costs extra, so the module has a switch for it. When the switch was off, the module simply left that part out of the configuration.
 
-- One idea per paragraph
-- Concrete examples over abstractions
-- A clear takeaway at the end
+That sounds right. If you don’t want something, don’t ask for it.
 
-> A pull quote adds a pause in the middle of a long story.
+CloudFront reads it differently. If a website already has Origin Shield and the configuration doesn’t mention it, CloudFront leaves it running. Your file says it’s off, and Amazon keeps billing you for it.
 
-Close with what you learned and what you would do differently next time.
+## The obvious fix
+
+So version 1.1.1 always mentioned it. When the switch was off, the module now said so out loud.
+
+It worked, and it broke something else. The tool that connects Terraform to AWS doesn’t remember a part that’s switched off. Every time you asked Terraform what was going to change, it found the same difference again, even if you’d changed nothing at all.
+
+That may sound harmless. But the list of changes is the one thing standing between you and a mistake on a live website. If it always shows something, people stop reading it.
+
+## What was left in the end
+
+Version 1.1.2 went back to leaving the part out. For anyone who already had Origin Shield running, I added instructions to the upgrade guide on how to turn it off once, by hand.
+
+If you compare that setting in the code before and after the evening, the only thing that’s different is a comment. It explains why the obvious fix doesn’t work, so the next person won’t have to try it. There’s a good chance the next person will be me.
+
+## The rest of the work
+
+Much of maintaining a small project looks like this. Here’s what else is in the pile.
+
+- **Updates.** About one in twelve commits in [SCSSLEON](/scssleon-config-driven-css/), my CSS framework, was written by a bot that keeps its dependencies current. Somebody still has to merge them.
+- **Other people’s computers.** A link to `/About/` opens fine on a Mac when the page is really called `/about/`. On most web servers, it’s a 404. [astro-linkhound](https://github.com/nulllogic/astro-linkhound), my link checker, looks for exactly that.
+- **Saying what went wrong.** The changelog for 1.1.2 says that 1.1.1 caused the problem. It’s a slightly embarrassing sentence to write. It’s also the one you’d be looking for if you had installed 1.1.1.
+
+None of this shows up in a list of features. I’d still check for it before using someone else’s project. Open the changelog and see whether it ever admits to a mistake.
