@@ -17,6 +17,7 @@ import how_i_work from '~/assets/statement/how-i-work.jpg';
 import technology from '~/assets/statement/technology.jpg';
 import open_source from '~/assets/statement/open-source.jpg';
 import things_i_love from '~/assets/statement/things-i-love.jpg';
+import cloud from '~/assets/statement/cloud-servers.jpg';
 import scssleon from '~/assets/statement/scssleon-chameleon.jpg';
 import type {PageCategory} from '~/consts';
 import {category_url, get_posts, post_slug, post_url, section_url, type Locale, type StatementPart} from '~/i18n';
@@ -33,6 +34,7 @@ const IMAGES: Record<PageCategory | 'projects', ImageMetadata> = {
 };
 
 const POST_IMAGES: Record<string, ImageMetadata> = {
+    'infrastructure-as-code-for-one': cloud,
     'scssleon-config-driven-css': scssleon,
 };
 
